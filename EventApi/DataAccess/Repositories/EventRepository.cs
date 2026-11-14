@@ -37,7 +37,7 @@ public sealed class EventRepository(AppDbContext context) : IEventRepository
 
         if (!string.IsNullOrWhiteSpace(title))
         {
-            query = query.Where(e => e.Title.ToLower().Contains(title.ToLower()));
+            query = query.Where(e => EF.Functions.ILike(e.Title, $"%{title}%"));
         }
 
         if (from.HasValue)

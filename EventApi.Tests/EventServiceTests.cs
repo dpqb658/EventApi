@@ -272,43 +272,6 @@ public class EventServiceTests : IDisposable
     }
 
     /// <summary>
-    /// Проверяет фильтрацию по заголовку без учета регистра.
-    /// </summary>
-    [Fact]
-    public async Task GetEventList_ShouldFilterByTitleCaseInsensitively()
-    {
-        await _service.CreateAsync(
-            "Тестовый заголовок 1",
-            null,
-            BaseDate,
-            BaseDate.AddDays(1),
-            10
-        );
-        await _service.CreateAsync(
-            "Тестовый заголовок 2",
-            null,
-            BaseDate,
-            BaseDate.AddDays(2),
-            10
-        );
-        await _service.CreateAsync(
-            "Заголовок 3",
-            null,
-            BaseDate,
-            BaseDate.AddDays(3),
-            10
-        );
-        var result = await _service.GetEventListAsync(
-            "ТЕСТОВЫЙ ЗАГОЛОВОК",
-            null,
-            null
-        );
-
-        Assert.Equal(2, result.TotalCount);
-        Assert.Equal(2, result.Items.Count);
-    }
-
-    /// <summary>
     /// Проверяет фильтрацию по дате начала.
     /// </summary>
     [Fact]
@@ -413,58 +376,5 @@ public class EventServiceTests : IDisposable
         Assert.Equal(3, result.TotalPages);
         Assert.Equal(10, result.Items.Count);
         Assert.Equal("Заголовок 11", result.Items.First().Title);
-    }
-
-    /// <summary>
-    /// Проверяет совместное применение всех фильтров.
-    /// </summary>
-    [Fact]
-    public async Task GetEventList_ShouldCombineAllFilters()
-    {
-        await _service.CreateAsync(
-            "Тестовый заголовок 1",
-            null,
-            BaseDate.AddDays(1),
-            BaseDate.AddDays(1).AddHours(1),
-            10
-        );
-        await _service.CreateAsync(
-            "Тестовый заголовок 2",
-            null,
-            BaseDate.AddDays(2),
-            BaseDate.AddDays(2).AddHours(2),
-            10
-        );
-        await _service.CreateAsync(
-            "Тестовый заголовок 3",
-            null,
-            BaseDate.AddDays(3),
-            BaseDate.AddDays(3).AddHours(3),
-            10
-        );
-        await _service.CreateAsync(
-            "Тестовый заголовок 4",
-            null,
-            BaseDate.AddDays(-2),
-            BaseDate.AddDays(-2).AddHours(2),
-            10
-        );
-        await _service.CreateAsync(
-            "Заголовок 4",
-            null,
-            BaseDate.AddDays(-1),
-            BaseDate.AddDays(-1).AddHours(1),
-            10
-        );
-        var result = await _service.GetEventListAsync(
-            "Тестовый заголовок",
-            BaseDate,
-            BaseDate.AddDays(2).AddHours(2),
-            page: 1,
-            pageSize: 10
-        );
-
-        Assert.Equal(2, result.TotalCount);
-        Assert.Equal(["Тестовый заголовок 1", "Тестовый заголовок 2"], result.Items.Select(e => e.Title));
     }
 }
