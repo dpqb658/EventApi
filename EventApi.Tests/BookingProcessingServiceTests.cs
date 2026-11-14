@@ -58,8 +58,10 @@ public class BookingProcessingServiceTests : IDisposable
     [Fact]
     public async Task ProcessPendingBooking_ShouldConfirmBooking_AndSetProcessedAt()
     {
+        // Arrange
         await CreatePendingBookingAsync();
 
+        // Act
         await _processingService.StartAsync(CancellationToken.None);
 
         try
@@ -70,6 +72,7 @@ public class BookingProcessingServiceTests : IDisposable
                 TimeSpan.FromSeconds(10)
             );
 
+            // Assert
             Assert.NotNull(processed);
             Assert.Equal(BookingStatus.Confirmed, processed!.Status);
             Assert.NotNull(processed.ProcessedAt);
@@ -86,6 +89,7 @@ public class BookingProcessingServiceTests : IDisposable
     [Fact]
     public async Task ProcessPendingBooking_ShouldRejectBooking_WhenEventIsMissing()
     {
+        // Arrange
         var booking = await CreatePendingBookingAsync();
 
         using (var deleteScope = _serviceProvider.CreateScope())
@@ -94,6 +98,7 @@ public class BookingProcessingServiceTests : IDisposable
             await eventService.DeleteAsync(booking.EventId);
         }
 
+        // Act
         await _processingService.StartAsync(CancellationToken.None);
 
         try
@@ -104,6 +109,7 @@ public class BookingProcessingServiceTests : IDisposable
                 TimeSpan.FromSeconds(10)
             );
 
+            // Assert
             Assert.NotNull(processed);
             Assert.Equal(BookingStatus.Rejected, processed!.Status);
             Assert.NotNull(processed.ProcessedAt);

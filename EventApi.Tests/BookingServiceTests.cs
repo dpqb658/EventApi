@@ -72,9 +72,13 @@ public class BookingServiceTests : IDisposable
     [Fact]
     public async Task CreateBooking_ShouldCreatePendingBooking_ForExistingEvent()
     {
+        // Arrange
         var eventItem = await CreateEventAsync(10);
+
+        // Act
         var result = await _bookingService.CreateBookingAsync(eventItem.Id);
 
+        // Assert
         Assert.NotEqual(Guid.Empty, result.Id);
         Assert.Equal(eventItem.Id, result.EventId);
         Assert.Equal(BookingStatus.Pending, result.Status);
@@ -88,10 +92,14 @@ public class BookingServiceTests : IDisposable
     [Fact]
     public async Task CreateBooking_ShouldCreateUniqueIds_ForMultipleBookings()
     {
+        // Arrange
         var eventItem = await CreateEventAsync(2);
+
+        // Act
         var booking1 = await _bookingService.CreateBookingAsync(eventItem.Id);
         var booking2 = await _bookingService.CreateBookingAsync(eventItem.Id);
 
+        // Assert
         Assert.NotEqual(booking1.Id, booking2.Id);
         Assert.Equal(0, await GetAvailableSeatsAsync(eventItem.Id));
     }
@@ -102,6 +110,7 @@ public class BookingServiceTests : IDisposable
     [Fact]
     public async Task CreateBooking_ShouldThrowNotFoundException_WhenEventDoesNotExist()
     {
+        // Act
         await Assert.ThrowsAsync<NotFoundException>(() => _bookingService.CreateBookingAsync(Guid.NewGuid()));
     }
 
@@ -111,9 +120,11 @@ public class BookingServiceTests : IDisposable
     [Fact]
     public async Task CreateBooking_ShouldThrowNotFoundException_WhenEventWasDeleted()
     {
+        // Arrange
         var eventItem = await CreateEventAsync(10);
         await _eventService.DeleteAsync(eventItem.Id);
 
+        // Act
         await Assert.ThrowsAsync<NotFoundException>(() => _bookingService.CreateBookingAsync(eventItem.Id));
     }
 
@@ -123,9 +134,13 @@ public class BookingServiceTests : IDisposable
     [Fact]
     public async Task CreateBooking_ShouldDecreaseAvailableSeats_ByOne()
     {
+        // Arrange
         var eventItem = await CreateEventAsync(10);
+
+        // Act
         var booking = await _bookingService.CreateBookingAsync(eventItem.Id);
 
+        // Assert
         Assert.Equal(9, await GetAvailableSeatsAsync(eventItem.Id));
         Assert.NotNull(booking);
         Assert.NotEqual(Guid.Empty, booking.Id);
@@ -137,9 +152,11 @@ public class BookingServiceTests : IDisposable
     [Fact]
     public async Task CreateBooking_ShouldThrowNoAvailableSeatsException_WhenCapacityReached()
     {
+        // Arrange
         var eventItem = await CreateEventAsync(1);
         await _bookingService.CreateBookingAsync(eventItem.Id);
 
+        // Act
         Assert.Equal(0, await GetAvailableSeatsAsync(eventItem.Id));
         await Assert.ThrowsAsync<NoAvailableSeatsException>(() => _bookingService.CreateBookingAsync(eventItem.Id));
     }
@@ -151,11 +168,13 @@ public class BookingServiceTests : IDisposable
     [Fact]
     public async Task CreateBooking_ShouldThrowNoAvailableSeatsException_WhenAllSeatsAreTakenConcurrently()
     {
+        // Arrange
         var eventItem = await CreateEventAsync(1);
         await _bookingService.CreateBookingAsync(eventItem.Id);
 
         const int concurrentRequests = 10;
 
+        // Act
         var tasks = Enumerable.Range(0, concurrentRequests)
             .Select(_ => Task.Run(async () =>
             {
@@ -169,6 +188,7 @@ public class BookingServiceTests : IDisposable
 
         await Task.WhenAll(tasks);
 
+        // Assert
         Assert.Equal(0, await GetAvailableSeatsAsync(eventItem.Id));
     }
 
@@ -180,9 +200,12 @@ public class BookingServiceTests : IDisposable
     [Fact]
     public async Task CreateBooking_ShouldPreventOverbooking_WhenRequestsAreConcurrent()
     {
+        // Arrange
         var eventItem = await CreateEventAsync(5);
 
         const int concurrentRequests = 20;
+
+        // Act
         var tasks = Enumerable.Range(0, concurrentRequests)
             .Select(_ => Task.Run(async () =>
             {
@@ -209,6 +232,7 @@ public class BookingServiceTests : IDisposable
 
         var results = await Task.WhenAll(tasks);
 
+        // Assert
         var successfulBookings = results
             .Where(result => result.Booking is not null)
             .Select(result => result.Booking!)
@@ -228,9 +252,11 @@ public class BookingServiceTests : IDisposable
     [Fact]
     public async Task CreateBooking_ShouldGenerateUniqueIds_WhenRequestsAreConcurrent()
     {
+        // Arrange
         const int concurrentRequests = 10;
         var eventItem = await CreateEventAsync(concurrentRequests);
 
+        // Act
         var tasks = Enumerable.Range(0, concurrentRequests)
             .Select(_ => Task.Run(async () =>
             {
@@ -241,6 +267,8 @@ public class BookingServiceTests : IDisposable
             .ToArray();
 
         var bookings = await Task.WhenAll(tasks);
+
+        // Assert
         var uniqueIDs = bookings
             .Select(booking => booking.Id)
             .Distinct()
@@ -257,13 +285,16 @@ public class BookingServiceTests : IDisposable
     [Fact]
     public async Task GetBookingById_ShouldReturnExistingBooking()
     {
+        // Arrange
         var eventItem = await CreateEventAsync(10);
         var created = await _bookingService.CreateBookingAsync(eventItem.Id);
 
+        // Act
         using var readScope = _serviceProvider.CreateScope();
         var readBookingService = readScope.ServiceProvider.GetRequiredService<IBookingService>();
         var result = await readBookingService.GetBookingByIdAsync(created.Id);
 
+        // Assert
         Assert.Equal(created.Id, result.Id);
         Assert.Equal(eventItem.Id, result.EventId);
         Assert.Equal(BookingStatus.Pending, result.Status);
@@ -275,6 +306,7 @@ public class BookingServiceTests : IDisposable
     [Fact]
     public async Task GetBookingById_ShouldReflectStatusChange()
     {
+        // Arrange
         var eventItem = await CreateEventAsync(10);
         var created = await _bookingService.CreateBookingAsync(eventItem.Id);
 
@@ -286,10 +318,12 @@ public class BookingServiceTests : IDisposable
             await context.SaveChangesAsync();
         }
 
+        // Act
         using var readScope = _serviceProvider.CreateScope();
         var readBookingService = readScope.ServiceProvider.GetRequiredService<IBookingService>();
         var result = await readBookingService.GetBookingByIdAsync(created.Id);
 
+        // Assert
         Assert.Equal(BookingStatus.Confirmed, result.Status);
         Assert.NotNull(result.ProcessedAt);
     }
@@ -300,6 +334,7 @@ public class BookingServiceTests : IDisposable
     [Fact]
     public async Task GetBookingById_ShouldThrowNotFoundException_WhenBookingDoesNotExist()
     {
+        // Act
         await Assert.ThrowsAsync<NotFoundException>(() => _bookingService.GetBookingByIdAsync(Guid.NewGuid()));
     }
 
@@ -309,9 +344,13 @@ public class BookingServiceTests : IDisposable
     [Fact]
     public void Booking_Confirm_ShouldSetStatusAndProcessedAt()
     {
+        // Arrange
         var booking = Booking.Create(Guid.NewGuid());
+
+        // Act
         booking.Confirm();
 
+        // Assert
         Assert.Equal(BookingStatus.Confirmed, booking.Status);
         Assert.NotNull(booking.ProcessedAt);
     }
@@ -322,9 +361,13 @@ public class BookingServiceTests : IDisposable
     [Fact]
     public void Booking_Reject_ShouldSetStatusAndProcessedAt()
     {
+        // Arrange
         var booking = Booking.Create(Guid.NewGuid());
+
+        // Act
         booking.Reject();
 
+        // Assert
         Assert.Equal(BookingStatus.Rejected, booking.Status);
         Assert.NotNull(booking.ProcessedAt);
     }
@@ -335,12 +378,14 @@ public class BookingServiceTests : IDisposable
     [Fact]
     public async Task RejectBooking_ShouldReleaseSeats_WhenBookingIsRejected()
     {
+        // Arrange
         var eventItem = await CreateEventAsync(1);
 
         var created = await _bookingService.CreateBookingAsync(eventItem.Id);
 
         Assert.Equal(0, await GetAvailableSeatsAsync(eventItem.Id));
 
+        // Act
         using (var scope = _serviceProvider.CreateScope())
         {
             var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -351,6 +396,7 @@ public class BookingServiceTests : IDisposable
             await context.SaveChangesAsync();
         }
 
+        // Assert
         using var readScope = _serviceProvider.CreateScope();
         var readBookingService = readScope.ServiceProvider.GetRequiredService<IBookingService>();
         var result = await readBookingService.GetBookingByIdAsync(created.Id);
@@ -367,6 +413,7 @@ public class BookingServiceTests : IDisposable
     [Fact]
     public async Task CreateBooking_ShouldSucceed_AfterPreviousBookingIsRejected()
     {
+        // Arrange
         var eventItem = await CreateEventAsync(1);
 
         var rejectedBooking = await _bookingService.CreateBookingAsync(eventItem.Id);
@@ -381,6 +428,7 @@ public class BookingServiceTests : IDisposable
             await context.SaveChangesAsync();
         }
 
+        // Act
         Booking newBooking;
         using (var newScope = _serviceProvider.CreateScope())
         {
@@ -388,6 +436,7 @@ public class BookingServiceTests : IDisposable
             newBooking = await bookingService.CreateBookingAsync(eventItem.Id);
         }
 
+        // Assert
         using var readScope = _serviceProvider.CreateScope();
         var readBookingService = readScope.ServiceProvider.GetRequiredService<IBookingService>();
         var rejected = await readBookingService.GetBookingByIdAsync(rejectedBooking.Id);
