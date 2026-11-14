@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace EventApi.Migrations
+namespace EventApi.DataAccess.Migrations
 {
     /// <inheritdoc />
     public partial class InitialCreate : Migration

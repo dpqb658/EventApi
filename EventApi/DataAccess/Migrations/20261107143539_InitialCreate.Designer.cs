@@ -9,7 +9,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace EventApi.Migrations
+namespace EventApi.DataAccess.Migrations
 {
     [DbContext(typeof(AppDbContext))]
     [Migration("20261107143539_InitialCreate")]
