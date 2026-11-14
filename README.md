@@ -67,7 +67,7 @@ https://localhost:7128/swagger
 Для каждого теста создаётся уникальная InMemory-база, поэтому тесты не влияют друг на друга.
 
 Интеграционные тесты `EventApi.IntegrationTests` используют PostgreSQL в Docker через Testcontainers.
-Запускается один контейнер PostgreSQL на все тесты, а база данных очищается с помощью `TRUNCATE TABLE`перед каждым тестом.
+Запускается один контейнер PostgreSQL на все тесты, а база данных очищается с помощью `TRUNCATE TABLE` перед каждым тестом.
 
 1. Запустите в директории проекта:
 
@@ -397,3 +397,18 @@ seq 1 20 | xargs -P 20 -I {} sh -c '
 
 * Контекст `AppDbContext` (`EventApi/DataAccess`) содержит наборы `Events` и `Bookings`;
 * Мероприятия хранятся в таблице `events`, а бронирования в таблице `bookings`;
+* Миграции для БД находятся в директории `EventApi/DataAccess/Migrations`;
+
+Для управления миграциями используется утилита `dotnet ef`, команды выполняются в директории проекта `EventApi`.
+
+Создать миграцию:
+
+```bash
+dotnet ef migrations add <Название миграции>
+```
+
+Применить миграции:
+
+```bash
+dotnet ef database update
+```
