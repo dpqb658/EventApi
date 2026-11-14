@@ -252,7 +252,7 @@ public class EventRepositoryTests(DatabaseHelper helper)
 
         // Assert
         Assert.Equal(1, result.TotalCount);
-        Assert.DoesNotContain(result.Items, e => e.Title == "Заголовок 1");
+        Assert.Equal(["Тестовый заголовок 2"], result.Items.Select(e => e.Title));
     }
 
     /// <summary>
@@ -297,7 +297,7 @@ public class EventRepositoryTests(DatabaseHelper helper)
 
         // Assert
         Assert.Equal(1, result.TotalCount);
-        Assert.DoesNotContain(result.Items, e => e.Title == "Заголовок 2");
+        Assert.Equal(["Тестовый заголовок 1"], result.Items.Select(e => e.Title));
     }
 
     /// <summary>
