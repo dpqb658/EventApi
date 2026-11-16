@@ -363,7 +363,8 @@ seq 1 20 | xargs -P 20 -I {} sh -c '
 
 ```json
 {
-  "type": "NotFoundException",
+  "type": "/problems/not-found",
+  "title": "Ресурс не найден.",
   "status": 404,
   "detail": "Мероприятие с идентификатором «...» не найдено."
 }
