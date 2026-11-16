@@ -88,13 +88,23 @@ public class EventService(IEventRepository eventRepository) : IEventService
     }
 
     /// <summary>
-    /// Валидация номера страницы.
+    /// Валидация параметров пагинации.
     /// </summary>
     /// <param name="page">Номер страницы.</param>
     /// <param name="pageSize">Количество элементов на странице.</param>
     /// <exception cref="ValidationException"></exception>
     private static void ValidatePage(int page, int pageSize)
     {
+        if (page < 1)
+        {
+            throw new ValidationException(ValidationMessages.PageMin);
+        }
+
+        if (pageSize < 1)
+        {
+            throw new ValidationException(ValidationMessages.PageSizeRange);
+        }
+
         if (page > int.MaxValue / pageSize)
         {
             throw new ValidationException(ValidationMessages.PageMax);

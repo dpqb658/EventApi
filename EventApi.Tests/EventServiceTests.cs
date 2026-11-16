@@ -300,6 +300,52 @@ public class EventServiceTests : IDisposable
     }
 
     /// <summary>
+    /// Проверяет, что есть ошибка валидации, если номер страницы меньше единицы.
+    /// </summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public async Task GetEventList_ShouldThrowValidationException_WhenPageIsTooSmall(int page)
+    {
+        // Act
+        var exception = await Assert.ThrowsAsync<ValidationException>(() =>
+            _service.GetEventListAsync(
+                null,
+                null,
+                null,
+                page,
+                10
+            )
+        );
+
+        // Assert
+        Assert.Equal(ValidationMessages.PageMin, exception.Message);
+    }
+
+    /// <summary>
+    /// Проверяет, что есть ошибка валидации, если количество элементов на странице меньше единицы.
+    /// </summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public async Task GetEventList_ShouldThrowValidationException_WhenPageSizeIsTooSmall(int pageSize)
+    {
+        // Act
+        var exception = await Assert.ThrowsAsync<ValidationException>(() =>
+            _service.GetEventListAsync(
+                null,
+                null,
+                null,
+                1,
+                pageSize
+            )
+        );
+
+        // Assert
+        Assert.Equal(ValidationMessages.PageSizeRange, exception.Message);
+    }
+
+    /// <summary>
     /// Проверяет фильтрацию по дате начала.
     /// </summary>
     [Fact]
