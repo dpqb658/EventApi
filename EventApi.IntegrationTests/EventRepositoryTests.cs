@@ -97,6 +97,7 @@ public class EventRepositoryTests(DatabaseHelper helper)
 
         // Act
         tracked.Title = "Новый заголовок";
+        await actRepository.UpdateAsync(tracked);
         await actRepository.SaveChangesAsync();
 
         // Assert

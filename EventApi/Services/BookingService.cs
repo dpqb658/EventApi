@@ -34,6 +34,7 @@ public class BookingService(IEventRepository eventRepository, IBookingRepository
             {
                 var booking = Booking.Create(eventId);
                 await _bookingRepository.AddAsync(booking, ct);
+                await _eventRepository.UpdateAsync(eventItem, ct);
                 await _bookingRepository.SaveChangesAsync(ct);
                 return booking;
             }

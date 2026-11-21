@@ -28,6 +28,13 @@ public interface IBookingRepository
     Task AddAsync(Booking booking, CancellationToken ct = default);
 
     /// <summary>
+    /// Метод обновляет бронирование.
+    /// </summary>
+    /// <param name="booking">Бронирование.</param>
+    /// <param name="ct">Токен отмены.</param>
+    Task UpdateAsync(Booking booking, CancellationToken ct = default);
+
+    /// <summary>
     /// Метод сохраняет изменения в базе данных.
     /// </summary>
     /// <param name="ct">Токен отмены.</param>

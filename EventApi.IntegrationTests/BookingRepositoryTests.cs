@@ -86,6 +86,7 @@ public class BookingRepositoryTests(DatabaseHelper helper)
 
         // Act
         tracked.Confirm();
+        await repository.UpdateAsync(tracked);
         await repository.SaveChangesAsync();
 
         // Assert
@@ -111,8 +112,12 @@ public class BookingRepositoryTests(DatabaseHelper helper)
 
         await using var arrangeContext = helper.CreateContext();
         var arrangeRepository = new BookingRepository(arrangeContext);
-        (await arrangeRepository.GetByIdAsync(confirmed.Id))!.Confirm();
-        (await arrangeRepository.GetByIdAsync(rejected.Id))!.Reject();
+        var confirmedBooking = await arrangeRepository.GetByIdAsync(confirmed.Id);
+        var rejectedBooking = await arrangeRepository.GetByIdAsync(rejected.Id);
+        confirmedBooking!.Confirm();
+        rejectedBooking!.Reject();
+        await arrangeRepository.UpdateAsync(confirmedBooking);
+        await arrangeRepository.UpdateAsync(rejectedBooking);
         await arrangeRepository.SaveChangesAsync();
 
         // Act
@@ -138,8 +143,12 @@ public class BookingRepositoryTests(DatabaseHelper helper)
 
         await using var arrangeContext = helper.CreateContext();
         var arrangeRepository = new BookingRepository(arrangeContext);
-        (await arrangeRepository.GetByIdAsync(confirmed.Id))!.Confirm();
-        (await arrangeRepository.GetByIdAsync(rejected.Id))!.Reject();
+        var confirmedBooking = await arrangeRepository.GetByIdAsync(confirmed.Id);
+        var rejectedBooking = await arrangeRepository.GetByIdAsync(rejected.Id);
+        confirmedBooking!.Confirm();
+        rejectedBooking!.Reject();
+        await arrangeRepository.UpdateAsync(confirmedBooking);
+        await arrangeRepository.UpdateAsync(rejectedBooking);
         await arrangeRepository.SaveChangesAsync();
 
         // Act

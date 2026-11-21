@@ -52,6 +52,7 @@ public class EventService(IEventRepository eventRepository) : IEventService
         eventItem.StartAt = startAt;
         eventItem.EndAt = endAt;
 
+        await _eventRepository.UpdateAsync(eventItem, ct);
         await _eventRepository.SaveChangesAsync(ct);
         return eventItem;
     }

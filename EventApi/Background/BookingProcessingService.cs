@@ -116,6 +116,7 @@ public class BookingProcessingService(ILogger<BookingProcessingService> logger, 
                     }
                 }
 
+                await bookingRepository.UpdateAsync(booking, stoppingToken);
                 await bookingRepository.SaveChangesAsync(stoppingToken);
             }
             finally
@@ -152,9 +153,14 @@ public class BookingProcessingService(ILogger<BookingProcessingService> logger, 
                     return;
                 }
                 booking.Reject();
+                await bookingRepository.UpdateAsync(booking);
 
                 var eventItem = await eventRepository.GetByIdAsync(booking.EventId);
-                eventItem?.ReleaseSeats();
+                if (eventItem is not null)
+                {
+                    eventItem.ReleaseSeats();
+                    await eventRepository.UpdateAsync(eventItem);
+                }
 
                 await bookingRepository.SaveChangesAsync();
             }

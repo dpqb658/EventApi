@@ -34,6 +34,13 @@ public interface IEventRepository
     Task AddAsync(Event eventItem, CancellationToken ct = default);
 
     /// <summary>
+    /// Метод обновляет мероприятие.
+    /// </summary>
+    /// <param name="eventItem">Мероприятие.</param>
+    /// <param name="ct">Токен отмены.</param>
+    Task UpdateAsync(Event eventItem, CancellationToken ct = default);
+
+    /// <summary>
     /// Метод удаляет мероприятие.
     /// </summary>
     /// <param name="eventItem">Мероприятие.</param>
