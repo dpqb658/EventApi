@@ -174,14 +174,4 @@ public class BookingProcessingService(ILogger<BookingProcessingService> logger, 
             _logger.LogError(rejectionError, ErrorMessages.BookingRejectError, bookingId);
         }
     }
-
-    /// <summary>
-    /// Освобождает управляемые ресурсы, используемые сервисом.
-    /// </summary>
-    public override void Dispose()
-    {
-        _processingSemaphore.Dispose();
-        base.Dispose();
-        GC.SuppressFinalize(this);
-    }
 }
