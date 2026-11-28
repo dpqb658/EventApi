@@ -1,6 +1,4 @@
 using EventApi.DataAccess;
-using EventApi.DataAccess.Repositories;
-using EventApi.Models;
 using Microsoft.EntityFrameworkCore;
 using Testcontainers.PostgreSql;
 using Xunit;
@@ -45,7 +43,7 @@ public class DatabaseHelper : IAsyncLifetime
     }
 
     /// <summary>
-    /// Метод приводит очищает таблицы events и bookings.
+    /// Метод очищает таблицы events и bookings.
     /// </summary>
     public async Task ResetDatabaseAsync()
     {
@@ -58,39 +56,12 @@ public class DatabaseHelper : IAsyncLifetime
     /// <summary>
     /// Метод обрезает дату до микросекунд.
     /// </summary>
-    /// <param name="value">Исходная дата.</param>
+    /// <param name="date">Исходная дата.</param>
     public static DateTime TruncateToMicroseconds(DateTime date)
     {
         return new DateTime(
             date.Ticks - date.Ticks % 10,
             date.Kind
         );
-    }
-
-    /// <summary>
-    /// Метод создаёт мероприятие с одной бронью и сохраняет их в базе данных.
-    /// </summary>
-    /// <param name="seats">Общее количество мест мероприятия.</param>
-    /// <returns>Возвращает мероприятие и бронь.</returns>
-    public async Task<(Event EventItem, Booking Booking)> CreateEventWithBookingAsync(int seats = 10)
-    {
-        await using var db = CreateContext();
-        var eventRepository = new EventRepository(db);
-        var bookingRepository = new BookingRepository(db);
-
-        var eventItem = Event.Create(
-            "Заголовок",
-            null,
-            BaseDate,
-            BaseDate.AddHours(2),
-            seats
-        );
-        await eventRepository.AddAsync(eventItem);
-
-        var booking = Booking.Create(eventItem.Id);
-        await bookingRepository.AddAsync(booking);
-        await eventRepository.SaveChangesAsync();
-
-        return (eventItem, booking);
     }
 }

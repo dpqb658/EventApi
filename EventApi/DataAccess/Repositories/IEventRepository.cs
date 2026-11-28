@@ -48,6 +48,22 @@ public interface IEventRepository
     Task DeleteAsync(Event eventItem, CancellationToken ct = default);
 
     /// <summary>
+    /// Метод атомарно бронирует одно место на мероприятии.
+    /// </summary>
+    /// <param name="eventId">Идентификатор мероприятия.</param>
+    /// <param name="ct">Токен отмены.</param>
+    /// <returns>Возвращает успешно или нет.</returns>
+    Task<bool> ReserveSeatsAsync(Guid eventId, CancellationToken ct = default);
+
+    /// <summary>
+    /// Метод атомарно освобождает одно место на мероприятии.
+    /// </summary>
+    /// <param name="eventId">Идентификатор мероприятия.</param>
+    /// <param name="ct">Токен отмены.</param>
+    /// <returns>Возвращает успешно или нет.</returns>
+    Task<bool> ReleaseSeatsAsync(Guid eventId, CancellationToken ct = default);
+
+    /// <summary>
     /// Метод сохраняет изменения в базе данных.
     /// </summary>
     /// <param name="ct">Токен отмены.</param>

@@ -5,8 +5,6 @@ namespace EventApi.Models;
 /// </summary>
 public class Booking
 {
-    private readonly Lock _lock = new();
-
     /// <summary>
     /// Конструктор для EF Core.
     /// </summary>
@@ -57,11 +55,8 @@ public class Booking
     /// <param name="newStatus">Новый статус бронирования.</param>
     public void ChangeStatus(BookingStatus newStatus)
     {
-        lock (_lock)
-        {
-            Status = newStatus;
-            ProcessedAt = DateTime.UtcNow;
-        }
+        Status = newStatus;
+        ProcessedAt = DateTime.UtcNow;
     }
 
     /// <summary>

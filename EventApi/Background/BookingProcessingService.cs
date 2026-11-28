@@ -1,4 +1,5 @@
 using EventApi.Constants;
+using EventApi.DataAccess;
 using EventApi.DataAccess.Repositories;
 using EventApi.Models;
 
@@ -78,7 +79,7 @@ public class BookingProcessingService(ILogger<BookingProcessingService> logger, 
     }
 
     /// <summary>
-    /// Метод обрабатывает запись бронирования и меняет статус.
+    /// Метод обрабатывает бронирование и меняет статус.
     /// </summary>
     /// <param name="bookingId">Идентификатор бронирования.</param>
     /// <param name="stoppingToken">Токен отмены.</param>
@@ -133,7 +134,7 @@ public class BookingProcessingService(ILogger<BookingProcessingService> logger, 
     }
 
     /// <summary>
-    /// Метод отклоняет бронирование и освобождает зарезервированные места.
+    /// Метод отклоняет бронирование и освобождает зарезервированное место.
     /// </summary>
     /// <param name="bookingId">Идентификатор бронирования.</param>
     private async Task RejectBookingAsync(Guid bookingId)
@@ -144,6 +145,8 @@ public class BookingProcessingService(ILogger<BookingProcessingService> logger, 
             try
             {
                 using var scope = _scopeFactory.CreateScope();
+
+                var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
                 var bookingRepository = scope.ServiceProvider.GetRequiredService<IBookingRepository>();
                 var eventRepository = scope.ServiceProvider.GetRequiredService<IEventRepository>();
 
@@ -152,17 +155,19 @@ public class BookingProcessingService(ILogger<BookingProcessingService> logger, 
                 {
                     return;
                 }
+
+                await using var transaction = await dbContext.Database.BeginTransactionAsync();
+
                 booking.Reject();
                 await bookingRepository.UpdateAsync(booking);
 
-                var eventItem = await eventRepository.GetByIdAsync(booking.EventId);
-                if (eventItem is not null)
+                if (!await eventRepository.ReleaseSeatsAsync(booking.EventId))
                 {
-                    eventItem.ReleaseSeats();
-                    await eventRepository.UpdateAsync(eventItem);
+                    _logger.LogWarning(ErrorMessages.SeatReleaseError, booking.EventId);
                 }
 
                 await bookingRepository.SaveChangesAsync();
+                await transaction.CommitAsync();
             }
             finally
             {

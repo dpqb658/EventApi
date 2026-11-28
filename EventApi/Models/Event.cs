@@ -8,8 +8,6 @@ namespace EventApi.Models;
 /// </summary>
 public class Event
 {
-    private readonly Lock _lock = new();
-
     /// <summary>
     /// Конструктор для EF Core.
     /// </summary>
@@ -89,47 +87,5 @@ public class Event
             TotalSeats = totalSeats,
             AvailableSeats = totalSeats
         };
-    }
-
-    /// <summary>
-    /// Метод бронирует место.
-    /// </summary>
-    /// <param name="count">Количество броней.</param>
-    /// <returns>Возвращает успешно или нет.</returns>
-    public bool TryReserveSeats(int count = 1)
-    {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(count);
-
-        lock (_lock)
-        {
-            if (AvailableSeats < count)
-            {
-                return false;
-            }
-
-            AvailableSeats -= count;
-            return true;
-        }
-    }
-
-    /// <summary>
-    /// Метод освобождает место.
-    /// </summary>
-    /// <param name="count">Количество броней.</param>
-    /// <returns>Возвращает успешно или нет.</returns>
-    public bool ReleaseSeats(int count = 1)
-    {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(count);
-
-        lock (_lock)
-        {
-            if (AvailableSeats + count > TotalSeats)
-            {
-                return false;
-            }
-
-            AvailableSeats += count;
-            return true;
-        }
     }
 }

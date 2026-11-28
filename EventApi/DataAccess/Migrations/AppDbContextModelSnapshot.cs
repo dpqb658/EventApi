@@ -88,7 +88,10 @@ namespace EventApi.DataAccess.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("events", (string)null);
+                    b.ToTable("events", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_events_available_seats_non_negative", "\"available_seats\" >= 0");
+                        });
                 });
 
             modelBuilder.Entity("EventApi.Models.Booking", b =>

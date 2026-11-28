@@ -12,7 +12,7 @@ public class DTOsTests
     /// <summary>
     /// Проверяет, что есть ошибка валидации при пустом заголовке.
     /// </summary>
-    /// <param name="isCreate">Признак создания или обновления записи</param>
+    /// <param name="isCreate">Признак создания или обновления записи.</param>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -51,7 +51,7 @@ public class DTOsTests
     /// <summary>
     /// Проверяет, что есть ошибка валидации при длине заголовка больше 250 символов.
     /// </summary>
-    /// <param name="isCreate">Признак создания или обновления записи</param>
+    /// <param name="isCreate">Признак создания или обновления записи.</param>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -90,7 +90,7 @@ public class DTOsTests
     /// <summary>
     /// Проверяет, что есть ошибка валидации при пустой дате начала.
     /// </summary>
-    /// <param name="isCreate">Признак создания или обновления записи</param>
+    /// <param name="isCreate">Признак создания или обновления записи.</param>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -128,7 +128,7 @@ public class DTOsTests
     /// <summary>
     /// Проверяет, что есть ошибка валидации при пустой дате завершения.
     /// </summary>
-    /// <param name="isCreate">Признак создания или обновления записи</param>
+    /// <param name="isCreate">Признак создания или обновления записи.</param>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -166,7 +166,7 @@ public class DTOsTests
     /// <summary>
     /// Проверяет, что есть ошибка валидации при создании или обновлении, если дата начала позднее даты завершения.
     /// </summary>
-    /// <param name="isCreate">Признак создания или обновления записи</param>
+    /// <param name="isCreate">Признак создания или обновления записи.</param>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -191,41 +191,16 @@ public class DTOsTests
     }
 
     /// <summary>
-    /// Проверяет, что есть ошибка валидации, если общее количество мест не заполнено.
+    /// Проверяет, что есть ошибка валидации, если общее количество мест
+    /// не заполнено или меньше 1.
     /// </summary>
-    [Fact]
-    public void Validate_ShouldReturnError_WhenTotalSeatsIsEmpty()
-    {
-        // Arrange
-        CreateEventRequest dto = new()
-        {
-            Title = "Заголовок",
-            StartAt = BaseDate,
-            EndAt = BaseDate.AddHours(1)
-        };
-
-        var results = new List<ValidationResult>();
-
-        // Act
-        Validator.TryValidateObject(
-            dto,
-            new ValidationContext(dto),
-            results,
-            validateAllProperties: true
-        );
-
-        // Assert
-        var result = results.Single();
-
-        Assert.Equal(ValidationMessages.TotalSeatsRequired, result.ErrorMessage);
-        Assert.Contains(nameof(CreateEventRequest.TotalSeats), result.MemberNames);
-    }
-
-    /// <summary>
-    /// Проверяет, что есть ошибка валидации, если общее количество мест меньше 1.
-    /// </summary>
-    [Fact]
-    public void Validate_ShouldReturnError_WhenTotalSeatsIsTooSmall()
+    /// <param name="totalSeats">Значение TotalSeats.</param>
+    /// <param name="expectedMessage">Ожидаемое сообщение об ошибке.</param>
+    [Theory]
+    [InlineData(null, ValidationMessages.TotalSeatsRequired)]
+    [InlineData(0, ValidationMessages.TotalSeatsMin)]
+    [InlineData(-1, ValidationMessages.TotalSeatsMin)]
+    public void Validate_ShouldReturnError_WhenTotalSeatsIsInvalid(int? totalSeats, string expectedMessage)
     {
         // Arrange
         CreateEventRequest dto = new()
@@ -233,7 +208,7 @@ public class DTOsTests
             Title = "Заголовок",
             StartAt = BaseDate,
             EndAt = BaseDate.AddHours(1),
-            TotalSeats = 0
+            TotalSeats = totalSeats
         };
 
         var results = new List<ValidationResult>();
@@ -249,7 +224,7 @@ public class DTOsTests
         // Assert
         var result = results.Single();
 
-        Assert.Equal(ValidationMessages.TotalSeatsMin, result.ErrorMessage);
+        Assert.Equal(expectedMessage, result.ErrorMessage);
         Assert.Contains(nameof(CreateEventRequest.TotalSeats), result.MemberNames);
     }
 

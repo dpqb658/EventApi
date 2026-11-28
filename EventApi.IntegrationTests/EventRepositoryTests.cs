@@ -7,6 +7,8 @@ namespace EventApi.IntegrationTests;
 [Collection("Database")]
 public class EventRepositoryTests(DatabaseHelper helper)
 {
+    private readonly ServiceHelper _serviceHelper = new(helper);
+
     /// <summary>
     /// Проверяет сохранение мероприятия через репозиторий.
     /// </summary>
@@ -51,7 +53,7 @@ public class EventRepositoryTests(DatabaseHelper helper)
     {
         // Arrange
         await helper.ResetDatabaseAsync();
-        var (eventItem, _) = await helper.CreateEventWithBookingAsync();
+        var eventItem = await _serviceHelper.CreateEventAsync();
 
         // Act
         await using var actContext = helper.CreateContext();
@@ -84,11 +86,11 @@ public class EventRepositoryTests(DatabaseHelper helper)
     /// Проверяет обновление мероприятия через репозиторий.
     /// </summary>
     [Fact]
-    public async Task SaveChangesAsync_ShouldPersistTrackedChanges()
+    public async Task UpdateAsync_ShouldPersistDetachedChanges()
     {
         // Arrange
         await helper.ResetDatabaseAsync();
-        var (eventItem, _) = await helper.CreateEventWithBookingAsync();
+        var eventItem = await _serviceHelper.CreateEventAsync();
 
         await using var actContext = helper.CreateContext();
         var actRepository = new EventRepository(actContext);
@@ -115,7 +117,7 @@ public class EventRepositoryTests(DatabaseHelper helper)
     {
         // Arrange
         await helper.ResetDatabaseAsync();
-        var (eventItem, _) = await helper.CreateEventWithBookingAsync();
+        var eventItem = await _serviceHelper.CreateEventAsync();
 
         // Act
         await using var context = helper.CreateContext();
@@ -137,9 +139,9 @@ public class EventRepositoryTests(DatabaseHelper helper)
     {
         // Arrange
         await helper.ResetDatabaseAsync();
-        await helper.CreateEventWithBookingAsync();
-        await helper.CreateEventWithBookingAsync();
-        await helper.CreateEventWithBookingAsync();
+        await _serviceHelper.CreateEventAsync();
+        await _serviceHelper.CreateEventAsync();
+        await _serviceHelper.CreateEventAsync();
 
         // Act
         await using var actContext = helper.CreateContext();
@@ -415,5 +417,125 @@ public class EventRepositoryTests(DatabaseHelper helper)
         // Assert
         Assert.Equal(2, result.TotalCount);
         Assert.Equal(["Тестовый заголовок 1", "Тестовый заголовок 2"], result.Items.Select(e => e.Title));
+    }
+
+    /// <summary>
+    /// Проверяет бронирование места через репозиторий.
+    /// </summary>
+    [Fact]
+    public async Task ReserveSeatsAsync_ShouldDecrementAvailableSeats_WhenSeatsAreAvailable()
+    {
+        // Arrange
+        await helper.ResetDatabaseAsync();
+        var eventItem = await _serviceHelper.CreateEventAsync();
+
+        // Act
+        await using var actContext = helper.CreateContext();
+        var reserved = await new EventRepository(actContext).ReserveSeatsAsync(eventItem.Id);
+
+        // Assert
+        var availableSeats = await _serviceHelper.GetAvailableSeatsAsync(eventItem.Id);
+        Assert.True(reserved);
+        Assert.Equal(eventItem.TotalSeats - 1, availableSeats);
+    }
+
+    /// <summary>
+    /// Проверяет, что место не бронируется, когда нет свободных мест.
+    /// </summary>
+    [Fact]
+    public async Task ReserveSeatsAsync_ShouldReturnFalse_WhenNoSeatsAreAvailable()
+    {
+        // Arrange
+        await helper.ResetDatabaseAsync();
+        var eventItem = await _serviceHelper.CreateEventAsync(1);
+
+        await using var arrangeContext = helper.CreateContext();
+        Assert.True(await new EventRepository(arrangeContext).ReserveSeatsAsync(eventItem.Id));
+
+        // Act
+        await using var actContext = helper.CreateContext();
+        var reserved = await new EventRepository(actContext).ReserveSeatsAsync(eventItem.Id);
+
+        // Assert
+        var availableSeats = await _serviceHelper.GetAvailableSeatsAsync(eventItem.Id);
+        Assert.False(reserved);
+        Assert.Equal(eventItem.TotalSeats - 1, availableSeats);
+    }
+
+    /// <summary>
+    /// Проверяет, если мероприятие не существует, место не бронируется.
+    /// </summary>
+    [Fact]
+    public async Task ReserveSeatsAsync_ShouldReturnFalse_WhenEventDoesNotExist()
+    {
+        // Arrange
+        await helper.ResetDatabaseAsync();
+
+        // Act
+        await using var context = helper.CreateContext();
+        var reserved = await new EventRepository(context).ReserveSeatsAsync(Guid.NewGuid());
+
+        // Assert
+        Assert.False(reserved);
+    }
+
+    /// <summary>
+    /// Проверяет освобождение места через репозиторий.
+    /// </summary>
+    [Fact]
+    public async Task ReleaseSeatsAsync_ShouldIncrementAvailableSeats_WhenSeatsAreReserved()
+    {
+        // Arrange
+        await helper.ResetDatabaseAsync();
+        var eventItem = await _serviceHelper.CreateEventAsync();
+
+        await using var arrangeContext = helper.CreateContext();
+        Assert.True(await new EventRepository(arrangeContext).ReserveSeatsAsync(eventItem.Id));
+
+        // Act
+        await using var actContext = helper.CreateContext();
+        var released = await new EventRepository(actContext).ReleaseSeatsAsync(eventItem.Id);
+
+        // Assert
+        var availableSeats = await _serviceHelper.GetAvailableSeatsAsync(eventItem.Id);
+        Assert.True(released);
+        Assert.Equal(eventItem.TotalSeats, availableSeats);
+    }
+
+    /// <summary>
+    /// Проверяет, что место не освобождается, когда свободные места равны общему количеству.
+    /// </summary>
+    [Fact]
+    public async Task ReleaseSeatsAsync_ShouldReturnFalse_WhenNoSeatsAreReserved()
+    {
+        // Arrange
+        await helper.ResetDatabaseAsync();
+        var eventItem = await _serviceHelper.CreateEventAsync();
+
+        // Act
+        await using var actContext = helper.CreateContext();
+        var released = await new EventRepository(actContext).ReleaseSeatsAsync(eventItem.Id);
+
+        // Assert
+        var availableSeats = await _serviceHelper.GetAvailableSeatsAsync(eventItem.Id);
+        Assert.False(released);
+        Assert.Equal(eventItem.TotalSeats, availableSeats);
+    }
+
+    /// <summary>
+    /// Проверяет, что для несуществующего мероприятия место не освобождается.
+    /// </summary>
+    [Fact]
+    public async Task ReleaseSeatsAsync_ShouldReturnFalse_WhenEventDoesNotExist()
+    {
+        // Arrange
+        await helper.ResetDatabaseAsync();
+
+        // Act
+        await using var context = helper.CreateContext();
+        var released = await new EventRepository(context).ReleaseSeatsAsync(Guid.NewGuid());
+
+        // Assert
+        Assert.False(released);
     }
 }

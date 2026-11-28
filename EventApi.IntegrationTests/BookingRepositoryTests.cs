@@ -7,6 +7,8 @@ namespace EventApi.IntegrationTests;
 [Collection("Database")]
 public class BookingRepositoryTests(DatabaseHelper helper)
 {
+    private readonly ServiceHelper _serviceHelper = new(helper);
+
     /// <summary>
     /// Проверяет сохранение брони через репозиторий.
     /// </summary>
@@ -17,7 +19,7 @@ public class BookingRepositoryTests(DatabaseHelper helper)
         await helper.ResetDatabaseAsync();
 
         // Act
-        var (eventItem, booking) = await helper.CreateEventWithBookingAsync();
+        var (eventItem, booking) = await _serviceHelper.CreateEventWithBookingAsync();
 
         // Assert
         await using var verifyContext = helper.CreateContext();
@@ -39,7 +41,7 @@ public class BookingRepositoryTests(DatabaseHelper helper)
     {
         // Arrange
         await helper.ResetDatabaseAsync();
-        var (eventItem, booking) = await helper.CreateEventWithBookingAsync();
+        var (eventItem, booking) = await _serviceHelper.CreateEventWithBookingAsync();
 
         // Act
         await using var actContext = helper.CreateContext();
@@ -73,11 +75,11 @@ public class BookingRepositoryTests(DatabaseHelper helper)
     /// Проверяет, что смена статуса сохраняется в базе данных.
     /// </summary>
     [Fact]
-    public async Task SaveChangesAsync_ShouldPersistStatusChange()
+    public async Task UpdateAsync_ShouldPersistDetachedStatusChange()
     {
         // Arrange
         await helper.ResetDatabaseAsync();
-        var (_, booking) = await helper.CreateEventWithBookingAsync();
+        var (_, booking) = await _serviceHelper.CreateEventWithBookingAsync();
 
         await using var actContext = helper.CreateContext();
         var repository = new BookingRepository(actContext);
@@ -106,19 +108,13 @@ public class BookingRepositoryTests(DatabaseHelper helper)
     {
         // Arrange
         await helper.ResetDatabaseAsync();
-        var (_, pending) = await helper.CreateEventWithBookingAsync();
-        var (_, confirmed) = await helper.CreateEventWithBookingAsync();
-        var (_, rejected) = await helper.CreateEventWithBookingAsync();
+        var eventItem = await _serviceHelper.CreateEventAsync();
+        var pending = await _serviceHelper.CreateBookingAsync(eventItem.Id);
+        var confirmed = await _serviceHelper.CreateBookingAsync(eventItem.Id);
+        var rejected = await _serviceHelper.CreateBookingAsync(eventItem.Id);
 
-        await using var arrangeContext = helper.CreateContext();
-        var arrangeRepository = new BookingRepository(arrangeContext);
-        var confirmedBooking = await arrangeRepository.GetByIdAsync(confirmed.Id);
-        var rejectedBooking = await arrangeRepository.GetByIdAsync(rejected.Id);
-        confirmedBooking!.Confirm();
-        rejectedBooking!.Reject();
-        await arrangeRepository.UpdateAsync(confirmedBooking);
-        await arrangeRepository.UpdateAsync(rejectedBooking);
-        await arrangeRepository.SaveChangesAsync();
+        await _serviceHelper.ConfirmBookingAsync(confirmed.Id);
+        await _serviceHelper.RejectBookingAsync(rejected.Id);
 
         // Act
         await using var actContext = helper.CreateContext();
@@ -138,18 +134,12 @@ public class BookingRepositoryTests(DatabaseHelper helper)
     {
         // Arrange
         await helper.ResetDatabaseAsync();
-        var (_, confirmed) = await helper.CreateEventWithBookingAsync();
-        var (_, rejected) = await helper.CreateEventWithBookingAsync();
+        var eventItem = await _serviceHelper.CreateEventAsync();
+        var confirmed = await _serviceHelper.CreateBookingAsync(eventItem.Id);
+        var rejected = await _serviceHelper.CreateBookingAsync(eventItem.Id);
 
-        await using var arrangeContext = helper.CreateContext();
-        var arrangeRepository = new BookingRepository(arrangeContext);
-        var confirmedBooking = await arrangeRepository.GetByIdAsync(confirmed.Id);
-        var rejectedBooking = await arrangeRepository.GetByIdAsync(rejected.Id);
-        confirmedBooking!.Confirm();
-        rejectedBooking!.Reject();
-        await arrangeRepository.UpdateAsync(confirmedBooking);
-        await arrangeRepository.UpdateAsync(rejectedBooking);
-        await arrangeRepository.SaveChangesAsync();
+        await _serviceHelper.ConfirmBookingAsync(confirmed.Id);
+        await _serviceHelper.RejectBookingAsync(rejected.Id);
 
         // Act
         await using var actContext = helper.CreateContext();

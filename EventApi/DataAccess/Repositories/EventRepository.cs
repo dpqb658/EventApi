@@ -94,6 +94,32 @@ public sealed class EventRepository(AppDbContext context) : IEventRepository
     }
 
     /// <inheritdoc/>
+    public async Task<bool> ReserveSeatsAsync(Guid eventId, CancellationToken ct = default)
+    {
+        var reserved = await _context.Events
+            .Where(e => e.Id == eventId && e.AvailableSeats > 0)
+            .ExecuteUpdateAsync(
+                setter => setter.SetProperty(e => e.AvailableSeats, e => e.AvailableSeats - 1),
+                ct
+            );
+
+        return reserved > 0;
+    }
+
+    /// <inheritdoc/>
+    public async Task<bool> ReleaseSeatsAsync(Guid eventId, CancellationToken ct = default)
+    {
+        var released = await _context.Events
+            .Where(e => e.Id == eventId && e.AvailableSeats < e.TotalSeats)
+            .ExecuteUpdateAsync(
+                setter => setter.SetProperty(e => e.AvailableSeats, e => e.AvailableSeats + 1),
+                ct
+            );
+
+        return released > 0;
+    }
+
+    /// <inheritdoc/>
     public Task<int> SaveChangesAsync(CancellationToken ct = default)
     {
         return _context.SaveChangesAsync(ct);

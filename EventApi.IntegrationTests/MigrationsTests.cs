@@ -9,6 +9,8 @@ namespace EventApi.IntegrationTests;
 [Collection("Database")]
 public class MigrationsTests(DatabaseHelper helper)
 {
+    private readonly ServiceHelper _serviceHelper = new(helper);
+
     /// <summary>
     /// Проверяет, что миграции создают таблицы events,
     /// bookings и __EFMigrationsHistory.
@@ -66,7 +68,7 @@ public class MigrationsTests(DatabaseHelper helper)
     {
         // Arrange
         await helper.ResetDatabaseAsync();
-        var (eventItem, booking) = await helper.CreateEventWithBookingAsync();
+        var (eventItem, booking) = await _serviceHelper.CreateEventWithBookingAsync();
 
         await using var actContext = helper.CreateContext();
         var eventRepository = new EventRepository(actContext);
@@ -79,8 +81,34 @@ public class MigrationsTests(DatabaseHelper helper)
 
         // Assert
         await using var verifyContext = helper.CreateContext();
-        var bookings = await new BookingRepository(verifyContext).GetByIdAsync(booking.Id);
-        Assert.Null(bookings);
+        var loaded = await new BookingRepository(verifyContext).GetByIdAsync(booking.Id);
+        Assert.Null(loaded);
+    }
+
+    /// <summary>
+    /// Проверяет, что есть ошибка, если количество свободных мест меньше 0.
+    /// </summary>
+    [Fact]
+    public async Task Migrate_ShouldEnforceCheckConstraint_OnAvailableSeats()
+    {
+        // Arrange
+        await helper.ResetDatabaseAsync();
+        var eventItem = await _serviceHelper.CreateEventAsync();
+        await using var context = helper.CreateContext();
+
+        // Act
+        var exception = await Assert.ThrowsAsync<PostgresException>(
+            () => context.Database.ExecuteSqlInterpolatedAsync(
+                $"""
+                UPDATE events
+                   SET available_seats = -1
+                 WHERE id = {eventItem.Id}
+                """
+            )
+        );
+
+        // Assert
+        Assert.Equal(PostgresErrorCodes.CheckViolation, exception.SqlState);
     }
 
     /// <summary>

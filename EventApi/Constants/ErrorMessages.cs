@@ -41,7 +41,7 @@ public static class ErrorMessages
     public const string BookingRejectError = "Не удалось отклонить бронирование «{Id}».";
 
     /// <summary>
-    /// Сообщение об ошибке при сохранении бронирования.
+    /// Сообщение об ошибке при освобождения места.
     /// </summary>
-    public const string BookingSaveError = "Не удалось сохранить бронирование для мероприятия «{0}».";
+    public const string SeatReleaseError = "Не удалось освободить место для мероприятия «{EventId}».";
 }
