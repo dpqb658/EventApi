@@ -27,12 +27,26 @@ cd EventApi
 ```json
 {
   "ConnectionStrings": {
-    "DefaultConnection": "Host=localhost;Port=5432;Database=eventapi;Username=postgres;Password=postgres"
+    "DefaultConnection": "Host=localhost;Port=5432;Database=eventapi;Username=postgres"
   }
 }
 ```
 
 При необходимости измените хост, порт, имя базы данных, имя пользователя и пароль.
+Пароль можно указать:
+
+* Локально через user secrets в Dev среде:
+
+```bash
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=eventapi;Username=postgres;Password=<пароль>" --project EventApi
+```
+
+* Через окружение, CI/CD или vault с помощью переменной `ConnectionStrings__DefaultConnection`:
+
+```bash
+export ConnectionStrings__DefaultConnection="Host=<хост>;Port=5432;Database=eventapi;Username=postgres;Password=<пароль>"
+```
+
 База данных и схемы `eventapi` создаются и применяются через миграции EF Core при каждом запуске приложения через `Migrate()`.
 
 4. Восстановите зависимости:
