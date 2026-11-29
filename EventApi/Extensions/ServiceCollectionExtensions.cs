@@ -10,27 +10,36 @@ namespace EventApi.Extensions;
 public static class ServiceCollectionExtensions
 {
     /// <summary>
-    /// Возвращает единообразный ответ при ошибках валидации.
+    /// Настраивает валидацию моделей и возвращает единообразный ответ при ошибках валидации.
     /// </summary>
     /// <param name="services">Коллекция сервисов приложения.</param>
     public static IServiceCollection AddValidationErrorHandling(this IServiceCollection services)
     {
+        // Выполняет валидацию всех свойств.
+        services.Configure<MvcOptions>(options =>
+        {
+            options.ValidateComplexTypesIfChildValidationFails = true;
+        });
+
         services.Configure<ApiBehaviorOptions>(options =>
         {
             options.InvalidModelStateResponseFactory = context =>
             {
-                var messages = context.ModelState.Values
-                    .SelectMany(x => x.Errors)
-                    .Select(x => string.IsNullOrWhiteSpace(x.ErrorMessage)
-                        ? ValidationMessages.InvalidValue
-                        : x.ErrorMessage);
+                var errors = context.ModelState
+                    .Where(x => x.Value!.Errors.Count > 0)
+                    .ToDictionary(
+                        x => x.Key,
+                        x => x.Value!.Errors
+                        .Select(e => string.IsNullOrWhiteSpace(e.ErrorMessage)
+                            ? ValidationMessages.InvalidValue
+                            : e.ErrorMessage)
+                        .ToArray());
 
-                var error = new ProblemDetails
+                var error = new ValidationProblemDetails(errors)
                 {
                     Type = ProblemDetailsTypes.Validation,
                     Title = ProblemDetailsTitles.Validation,
-                    Status = StatusCodes.Status400BadRequest,
-                    Detail = string.Join(" ", messages)
+                    Status = StatusCodes.Status400BadRequest
                 };
 
                 return new BadRequestObjectResult(error)

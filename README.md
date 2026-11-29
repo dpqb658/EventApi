@@ -27,13 +27,27 @@ cd EventApi
 ```json
 {
   "ConnectionStrings": {
-    "DefaultConnection": "Host=localhost;Port=5432;Database=eventapi;Username=postgres;Password=postgres"
+    "DefaultConnection": "Host=localhost;Port=5432;Database=eventapi;Username=postgres"
   }
 }
 ```
 
 При необходимости измените хост, порт, имя базы данных, имя пользователя и пароль.
-База данных и схемы `eventapi` создаются автоматически при первом запуске через `EnsureCreated`.
+Пароль можно указать:
+
+* Локально через user secrets в Dev среде:
+
+```bash
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=eventapi;Username=postgres;Password=<пароль>" --project EventApi
+```
+
+* Через окружение, CI/CD или vault с помощью переменной `ConnectionStrings__DefaultConnection`:
+
+```bash
+export ConnectionStrings__DefaultConnection="Host=<хост>;Port=5432;Database=eventapi;Username=postgres;Password=<пароль>"
+```
+
+База данных и схемы `eventapi` создаются и применяются через миграции EF Core при каждом запуске приложения через `Migrate()`.
 
 4. Восстановите зависимости:
 
@@ -62,9 +76,12 @@ https://localhost:7128/swagger
 
 ## Запуск тестов
 
-Для запуска требуется xUnit.
-Юнит-тесты используют EF Core InMemory-провайдер.
+Для запуска требуется xUnit и Docker.
+Юнит-тесты `EventApi.Tests` используют EF Core InMemory-провайдер.
 Для каждого теста создаётся уникальная InMemory-база, поэтому тесты не влияют друг на друга.
+
+Интеграционные тесты `EventApi.IntegrationTests` используют PostgreSQL в Docker через Testcontainers.
+Запускается один контейнер PostgreSQL на все тесты, а база данных очищается с помощью `TRUNCATE TABLE` перед каждым тестом.
 
 1. Запустите в директории проекта:
 
@@ -254,7 +271,7 @@ DELETE /events/9eb37363-3a96-4a87-9388-d0c819c4b4af
 
 ### POST /events/{id}/book
 
-Создаёт создаёт бронь для мероприятия
+Создаёт бронь для мероприятия.
 Id брони генерируется автоматически.
 
 Пример:
@@ -288,7 +305,7 @@ POST /events/9eb37363-3a96-4a87-9388-d0c819c4b4af/book
 Пример:
 
 ```text
-POST /bookings/cb1a45a0-d889-41cb-8115-8a98b74aec68
+GET /bookings/cb1a45a0-d889-41cb-8115-8a98b74aec68
 ```
 
 Если бронь найдена:
@@ -319,10 +336,10 @@ POST /bookings/cb1a45a0-d889-41cb-8115-8a98b74aec68
 
 Для обработки используется сервис `BookingProcessingService`, унаследованный от `BackgroundService`.
 
-Фоновый сервис периодически проверяет очередь на наличие бронирований со статусом `Pending`.
+Фоновый сервис каждые 10 секунд проверяет очередь на наличие бронирований со статусом `Pending`.
 Каждая запись обрабатывается 2 секунды, после обработки бронь переводится в статус `Confirmed` или `Rejected`, а `ProcessedAt` заполняется текущей датой и временем.
 Обработка записей выполняется через `Task.WhenAll`, а `SemaphoreSlim` ограничивает число одновременно выполняемых операций значением `MaxConcurrentBookings` (8) записей.
-Метод `Event.TryReserveSeats()` атомарно уменьшает число свободных мест, а `Event.ReleaseSeats()` увеличивает при ошибке или отмене.
+Метод `EventRepository.ReserveSeatsAsync()` атомарно уменьшает число свободных мест на уровне БД с проверкой условия в SQL запросе, а `EventRepository.ReleaseSeatsAsync()` увеличивает при ошибке или отмене.
 
 ## Сценарий использования
 
@@ -360,7 +377,8 @@ seq 1 20 | xargs -P 20 -I {} sh -c '
 
 ```json
 {
-  "type": "NotFoundException",
+  "type": "/problems/not-found",
+  "title": "Ресурс не найден.",
   "status": 404,
   "detail": "Мероприятие с идентификатором «...» не найдено."
 }
@@ -394,3 +412,18 @@ seq 1 20 | xargs -P 20 -I {} sh -c '
 
 * Контекст `AppDbContext` (`EventApi/DataAccess`) содержит наборы `Events` и `Bookings`;
 * Мероприятия хранятся в таблице `events`, а бронирования в таблице `bookings`;
+* Миграции для БД находятся в директории `EventApi/DataAccess/Migrations`;
+
+Для управления миграциями используется утилита `dotnet ef`, команды выполняются в директории проекта `EventApi`.
+
+Создать миграцию:
+
+```bash
+dotnet ef migrations add <Название миграции>
+```
+
+Применить миграции:
+
+```bash
+dotnet ef database update
+```

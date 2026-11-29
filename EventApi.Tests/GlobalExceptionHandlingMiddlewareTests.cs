@@ -20,11 +20,14 @@ public class GlobalExceptionHandlingMiddlewareTests
     [Fact]
     public async Task Invoke_ShouldReturn400_WhenValidationExceptionIsThrown()
     {
+        // Arrange
         var context = CreateContext();
         var middleware = CreateMiddleware(_ => throw new ValidationException(ValidationMessages.TitleRequired));
 
+        // Act
         await middleware.InvokeAsync(context);
 
+        // Assert
         var response = await ReadResponse(context, GetOptions());
         Assert.Equal(ProblemDetailsTypes.Validation, response.Type);
         Assert.Equal(ProblemDetailsTitles.Validation, response.Title);
@@ -40,11 +43,14 @@ public class GlobalExceptionHandlingMiddlewareTests
     [Fact]
     public async Task Invoke_ShouldReturn404_WhenNotFoundExceptionIsThrown()
     {
+        // Arrange
         var context = CreateContext();
         var middleware = CreateMiddleware(_ => throw new NotFoundException(ErrorMessages.EventNotFound));
 
+        // Act
         await middleware.InvokeAsync(context);
 
+        // Assert
         var response = await ReadResponse(context, GetOptions());
         Assert.Equal(ProblemDetailsTypes.NotFound, response.Type);
         Assert.Equal(ProblemDetailsTitles.NotFound, response.Title);
@@ -60,11 +66,14 @@ public class GlobalExceptionHandlingMiddlewareTests
     [Fact]
     public async Task Invoke_ShouldReturn409_WhenNoAvailableSeatsExceptionIsThrown()
     {
+        // Arrange
         var context = CreateContext();
         var middleware = CreateMiddleware(_ => throw new NoAvailableSeatsException());
 
+        // Act
         await middleware.InvokeAsync(context);
 
+        // Assert
         var response = await ReadResponse(context, GetOptions());
         Assert.Equal(ProblemDetailsTypes.NoAvailableSeats, response.Type);
         Assert.Equal(ProblemDetailsTitles.NoAvailableSeats, response.Title);
@@ -80,11 +89,14 @@ public class GlobalExceptionHandlingMiddlewareTests
     [Fact]
     public async Task Invoke_ShouldReturn500AndNeutralErrorType_WhenUnhandledExceptionIsThrown()
     {
+        // Arrange
         var context = CreateContext();
         var middleware = CreateMiddleware(_ => throw new InvalidOperationException(ErrorMessages.InternalServerError));
 
+        // Act
         await middleware.InvokeAsync(context);
 
+        // Assert
         var response = await ReadResponse(context, GetOptions());
         Assert.Equal(ProblemDetailsTypes.InternalServerError, response.Type);
         Assert.Equal(ErrorMessages.InternalServerError, response.Title);

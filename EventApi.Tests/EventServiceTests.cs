@@ -1,9 +1,6 @@
 using EventApi.Constants;
-using EventApi.DataAccess;
 using EventApi.Exceptions;
 using EventApi.Services;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using System.ComponentModel.DataAnnotations;
 using Xunit;
 
@@ -12,25 +9,18 @@ namespace EventApi.Tests;
 public class EventServiceTests : IDisposable
 {
     private static readonly DateTime BaseDate = DateTime.UtcNow;
-    private readonly ServiceProvider _serviceProvider;
-    private readonly IServiceScope _scope;
-    private readonly IEventService _service;
+    private readonly ServiceHelper _serviceHelper;
+    private readonly IEventService _eventService;
 
     public EventServiceTests()
     {
-        var dbName = Guid.NewGuid().ToString();
-        var services = new ServiceCollection();
-        services.AddDbContext<AppDbContext>(options => options.UseInMemoryDatabase(dbName));
-        services.AddScoped<IEventService, EventService>();
-        _serviceProvider = services.BuildServiceProvider();
-        _scope = _serviceProvider.CreateScope();
-        _service = _scope.ServiceProvider.GetRequiredService<IEventService>();
+        _serviceHelper = ServiceHelper.Create();
+        _eventService = _serviceHelper.GetService<IEventService>();
     }
 
     public void Dispose()
     {
-        _scope.Dispose();
-        _serviceProvider.Dispose();
+        _serviceHelper.Dispose();
         GC.SuppressFinalize(this);
     }
 
@@ -40,7 +30,8 @@ public class EventServiceTests : IDisposable
     [Fact]
     public async Task Create_ShouldCreateEvent()
     {
-        var result = await _service.CreateAsync(
+        // Act
+        var result = await _eventService.CreateAsync(
             "Заголовок",
             "Описание",
             BaseDate,
@@ -48,11 +39,14 @@ public class EventServiceTests : IDisposable
             10
         );
 
+        // Assert
         Assert.NotEqual(Guid.Empty, result.Id);
         Assert.Equal("Заголовок", result.Title);
         Assert.Equal("Описание", result.Description);
         Assert.Equal(BaseDate, result.StartAt);
         Assert.Equal(BaseDate.AddHours(2), result.EndAt);
+        Assert.Equal(10, result.TotalSeats);
+        Assert.Equal(result.TotalSeats, result.AvailableSeats);
     }
 
     /// <summary>
@@ -61,22 +55,26 @@ public class EventServiceTests : IDisposable
     [Fact]
     public async Task GetEventList_ShouldReturnAllEvents_WhenNoFiltersAreSpecified()
     {
-        await _service.CreateAsync(
+        // Arrange
+        await _eventService.CreateAsync(
             "Заголовок 1",
             null,
             BaseDate,
             BaseDate.AddDays(1),
             10
         );
-        await _service.CreateAsync(
+        await _eventService.CreateAsync(
             "Заголовок 2",
             null,
             BaseDate.AddDays(2),
             BaseDate.AddDays(3),
             10
         );
-        var result = await _service.GetEventListAsync(null, null, null);
 
+        // Act
+        var result = await _eventService.GetEventListAsync(null, null, null);
+
+        // Assert
         Assert.Equal(2, result.TotalCount);
         Assert.Equal(2, result.Items.Count);
     }
@@ -87,15 +85,19 @@ public class EventServiceTests : IDisposable
     [Fact]
     public async Task GetById_ShouldReturnExistingEvent()
     {
-        var created = await _service.CreateAsync(
+        // Arrange
+        var created = await _eventService.CreateAsync(
             "Заголовок",
             null,
             BaseDate,
             BaseDate.AddHours(1),
             10
         );
-        var result = await _service.GetByIdAsync(created.Id);
 
+        // Act
+        var result = await _eventService.GetByIdAsync(created.Id);
+
+        // Assert
         Assert.Equal(created.Id, result.Id);
         Assert.Equal("Заголовок", result.Title);
     }
@@ -106,7 +108,8 @@ public class EventServiceTests : IDisposable
     [Fact]
     public async Task GetById_ShouldThrowNotFoundException_WhenEventDoesNotExist()
     {
-        await Assert.ThrowsAsync<NotFoundException>(() => _service.GetByIdAsync(Guid.NewGuid()));
+        // Act
+        await Assert.ThrowsAsync<NotFoundException>(() => _eventService.GetByIdAsync(Guid.NewGuid()));
     }
 
     /// <summary>
@@ -115,14 +118,17 @@ public class EventServiceTests : IDisposable
     [Fact]
     public async Task Update_ShouldUpdateExistingEvent()
     {
-        var created = await _service.CreateAsync(
+        // Arrange
+        var created = await _eventService.CreateAsync(
             "Заголовок 1",
             null,
             BaseDate,
             BaseDate.AddHours(1),
             10
         );
-        var result = await _service.UpdateAsync(
+
+        // Act
+        var result = await _eventService.UpdateAsync(
             created.Id,
             "Заголовок 2",
             "Описание 2",
@@ -130,6 +136,7 @@ public class EventServiceTests : IDisposable
             BaseDate.AddHours(2)
         );
 
+        // Assert
         Assert.Equal(created.Id, result.Id);
         Assert.Equal("Заголовок 2", result.Title);
         Assert.Equal("Описание 2", result.Description);
@@ -143,8 +150,9 @@ public class EventServiceTests : IDisposable
     [Fact]
     public async Task Update_ShouldThrowNotFoundException_WhenEventDoesNotExist()
     {
+        // Act
         await Assert.ThrowsAsync<NotFoundException>(() =>
-            _service.UpdateAsync(
+            _eventService.UpdateAsync(
                 Guid.NewGuid(),
                 "Заголовок",
                 null,
@@ -160,8 +168,9 @@ public class EventServiceTests : IDisposable
     [Fact]
     public async Task Create_ShouldThrowValidationException_WhenDatesAreInvalid()
     {
+        // Act
         var exception = await Assert.ThrowsAsync<ValidationException>(() =>
-            _service.CreateAsync(
+            _eventService.CreateAsync(
                 "Заголовок",
                 null,
                 BaseDate.AddHours(2),
@@ -170,25 +179,31 @@ public class EventServiceTests : IDisposable
             )
         );
 
+        // Assert
         Assert.Equal(ValidationMessages.EndAtMustBeAfterStartAt, exception.Message);
     }
 
     /// <summary>
     /// Проверяет, что есть ошибка валидации, если общее количество мест меньше 1.
     /// </summary>
-    [Fact]
-    public async Task Create_ShouldThrowValidationException_WhenTotalSeatsAreInvalid()
+    /// <param name="totalSeats">Общее количество мест.</param>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public async Task Create_ShouldThrowValidationException_WhenTotalSeatsAreInvalid(int totalSeats)
     {
+        // Act
         var exception = await Assert.ThrowsAsync<ValidationException>(() =>
-            _service.CreateAsync(
+            _eventService.CreateAsync(
                 "Заголовок",
                 null,
                 BaseDate,
                 BaseDate.AddHours(2),
-                0
+                totalSeats
             )
         );
 
+        // Assert
         Assert.Equal(ValidationMessages.TotalSeatsMin, exception.Message);
     }
 
@@ -198,7 +213,8 @@ public class EventServiceTests : IDisposable
     [Fact]
     public async Task Update_ShouldThrowValidationException_WhenDatesAreInvalid()
     {
-        var created = await _service.CreateAsync(
+        // Arrange
+        var created = await _eventService.CreateAsync(
             "Заголовок",
             null,
             BaseDate,
@@ -206,8 +222,9 @@ public class EventServiceTests : IDisposable
             10
         );
 
+        // Act
         var exception = await Assert.ThrowsAsync<ValidationException>(() =>
-            _service.UpdateAsync(
+            _eventService.UpdateAsync(
                 created.Id,
                 "Заголовок",
                 null,
@@ -216,6 +233,7 @@ public class EventServiceTests : IDisposable
             )
         );
 
+        // Assert
         Assert.Equal(ValidationMessages.EndAtMustBeAfterStartAt, exception.Message);
     }
 
@@ -225,7 +243,8 @@ public class EventServiceTests : IDisposable
     [Fact]
     public async Task Delete_ShouldRemoveExistingEvent()
     {
-        var created = await _service.CreateAsync(
+        // Arrange
+        var created = await _eventService.CreateAsync(
             "Заголовок",
             null,
             BaseDate,
@@ -233,10 +252,12 @@ public class EventServiceTests : IDisposable
             10
         );
 
-        await _service.DeleteAsync(created.Id);
+        // Act
+        await _eventService.DeleteAsync(created.Id);
 
-        await Assert.ThrowsAsync<NotFoundException>(() => _service.GetByIdAsync(created.Id));
-        Assert.Empty((await _service.GetEventListAsync(null, null, null)).Items);
+        // Assert
+        await Assert.ThrowsAsync<NotFoundException>(() => _eventService.GetByIdAsync(created.Id));
+        Assert.Empty((await _eventService.GetEventListAsync(null, null, null)).Items);
     }
 
     /// <summary>
@@ -245,63 +266,37 @@ public class EventServiceTests : IDisposable
     [Fact]
     public async Task Delete_ShouldThrowNotFoundException_WhenEventDoesNotExist()
     {
-        await Assert.ThrowsAsync<NotFoundException>(() => _service.DeleteAsync(Guid.NewGuid()));
+        // Act
+        await Assert.ThrowsAsync<NotFoundException>(() => _eventService.DeleteAsync(Guid.NewGuid()));
     }
 
     /// <summary>
-    /// Проверяет, что есть ошибка валидации, если номер страницы превышает максимальное значение.
+    /// Проверяет, что есть ошибка валидации при некорректных параметрах пагинации.
     /// </summary>
-    [Fact]
-    public async Task GetEventList_ShouldThrowValidationException_WhenPageIsTooLarge()
+    /// <param name="page">Номер страницы.</param>
+    /// <param name="pageSize">Количество элементов на странице.</param>
+    /// <param name="expectedMessage">Сообщение об ошибке.</param>
+    [Theory]
+    [InlineData(int.MaxValue, int.MaxValue, ValidationMessages.PageMax)]
+    [InlineData(0, 10, ValidationMessages.PageMin)]
+    [InlineData(-1, 10, ValidationMessages.PageMin)]
+    [InlineData(1, 0, ValidationMessages.PageSizeRange)]
+    [InlineData(1, -1, ValidationMessages.PageSizeRange)]
+    public async Task GetEventList_ShouldThrowValidationException_WhenPaginationIsInvalid(int page, int pageSize, string expectedMessage)
     {
+        // Act
         var exception = await Assert.ThrowsAsync<ValidationException>(() =>
-            _service.GetEventListAsync(
+            _eventService.GetEventListAsync(
                 null,
                 null,
                 null,
-                int.MaxValue,
-                int.MaxValue
+                page,
+                pageSize
             )
         );
 
-        Assert.Equal(ValidationMessages.PageMax, exception.Message);
-    }
-
-    /// <summary>
-    /// Проверяет фильтрацию по заголовку без учета регистра.
-    /// </summary>
-    [Fact]
-    public async Task GetEventList_ShouldFilterByTitleCaseInsensitively()
-    {
-        await _service.CreateAsync(
-            "Тестовый заголовок 1",
-            null,
-            BaseDate,
-            BaseDate.AddDays(1),
-            10
-        );
-        await _service.CreateAsync(
-            "Тестовый заголовок 2",
-            null,
-            BaseDate,
-            BaseDate.AddDays(2),
-            10
-        );
-        await _service.CreateAsync(
-            "Заголовок 3",
-            null,
-            BaseDate,
-            BaseDate.AddDays(3),
-            10
-        );
-        var result = await _service.GetEventListAsync(
-            "ТЕСТОВЫЙ ЗАГОЛОВОК",
-            null,
-            null
-        );
-
-        Assert.Equal(2, result.TotalCount);
-        Assert.Equal(2, result.Items.Count);
+        // Assert
+        Assert.Equal(expectedMessage, exception.Message);
     }
 
     /// <summary>
@@ -310,35 +305,39 @@ public class EventServiceTests : IDisposable
     [Fact]
     public async Task GetEventList_ShouldFilterByFromDate()
     {
-        await _service.CreateAsync(
+        // Arrange
+        await _eventService.CreateAsync(
             "Тестовый заголовок 1",
             null,
             BaseDate,
             BaseDate.AddDays(1),
             10
         );
-        await _service.CreateAsync(
+        await _eventService.CreateAsync(
             "Тестовый заголовок 2",
             null,
             BaseDate.AddDays(1),
             BaseDate.AddDays(2),
             10
         );
-        await _service.CreateAsync(
+        await _eventService.CreateAsync(
             "Заголовок 3",
             null,
             BaseDate.AddDays(2),
             BaseDate.AddDays(3),
             10
         );
-        var result = await _service.GetEventListAsync(
+
+        // Act
+        var result = await _eventService.GetEventListAsync(
             null,
             BaseDate.AddDays(1),
             null
         );
 
+        // Assert
         Assert.Equal(2, result.TotalCount);
-        Assert.DoesNotContain(result.Items, e => e.Title == "Тестовый заголовок 1");
+        Assert.Equal(["Тестовый заголовок 2", "Заголовок 3"], result.Items.Select(e => e.Title));
     }
 
     /// <summary>
@@ -347,35 +346,39 @@ public class EventServiceTests : IDisposable
     [Fact]
     public async Task GetEventList_ShouldFilterByToDate()
     {
-        await _service.CreateAsync(
+        // Arrange
+        await _eventService.CreateAsync(
             "Тестовый заголовок 1",
             null,
             BaseDate,
             BaseDate.AddDays(1),
             10
         );
-        await _service.CreateAsync(
+        await _eventService.CreateAsync(
             "Тестовый заголовок 2",
             null,
             BaseDate.AddDays(1),
             BaseDate.AddDays(2),
             10
         );
-        await _service.CreateAsync(
+        await _eventService.CreateAsync(
             "Заголовок 3",
             null,
             BaseDate.AddDays(2),
             BaseDate.AddDays(3),
             10
         );
-        var result = await _service.GetEventListAsync(
+
+        // Act
+        var result = await _eventService.GetEventListAsync(
             null,
             null,
             BaseDate.AddDays(2)
         );
 
+        // Assert
         Assert.Equal(2, result.TotalCount);
-        Assert.DoesNotContain(result.Items, e => e.Title == "Заголовок 3");
+        Assert.Equal(["Тестовый заголовок 1", "Тестовый заголовок 2"], result.Items.Select(e => e.Title));
     }
 
     /// <summary>
@@ -384,9 +387,10 @@ public class EventServiceTests : IDisposable
     [Fact]
     public async Task GetEventList_ShouldPaginate()
     {
+        // Arrange
         for (var i = 1; i <= 25; i++)
         {
-            await _service.CreateAsync(
+            await _eventService.CreateAsync(
                 $"Заголовок {i}",
                 null,
                 BaseDate.AddDays(i),
@@ -395,7 +399,8 @@ public class EventServiceTests : IDisposable
             );
         }
 
-        var result = await _service.GetEventListAsync(
+        // Act
+        var result = await _eventService.GetEventListAsync(
             null,
             null,
             null,
@@ -403,64 +408,12 @@ public class EventServiceTests : IDisposable
             pageSize: 10
         );
 
+        // Assert
         Assert.Equal(25, result.TotalCount);
         Assert.Equal(2, result.Page);
         Assert.Equal(10, result.PageSize);
         Assert.Equal(3, result.TotalPages);
         Assert.Equal(10, result.Items.Count);
         Assert.Equal("Заголовок 11", result.Items.First().Title);
-    }
-
-    /// <summary>
-    /// Проверяет совместное применение всех фильтров.
-    /// </summary>
-    [Fact]
-    public async Task GetEventList_ShouldCombineAllFilters()
-    {
-        await _service.CreateAsync(
-            "Тестовый заголовок 1",
-            null,
-            BaseDate.AddDays(1),
-            BaseDate.AddDays(1).AddHours(1),
-            10
-        );
-        await _service.CreateAsync(
-            "Тестовый заголовок 2",
-            null,
-            BaseDate.AddDays(2),
-            BaseDate.AddDays(2).AddHours(2),
-            10
-        );
-        await _service.CreateAsync(
-            "Тестовый заголовок 3",
-            null,
-            BaseDate.AddDays(3),
-            BaseDate.AddDays(3).AddHours(3),
-            10
-        );
-        await _service.CreateAsync(
-            "Тестовый заголовок 4",
-            null,
-            BaseDate.AddDays(-2),
-            BaseDate.AddDays(-2).AddHours(2),
-            10
-        );
-        await _service.CreateAsync(
-            "Заголовок 4",
-            null,
-            BaseDate.AddDays(-1),
-            BaseDate.AddDays(-1).AddHours(1),
-            10
-        );
-        var result = await _service.GetEventListAsync(
-            "Тестовый заголовок",
-            BaseDate,
-            BaseDate.AddDays(2).AddHours(2),
-            page: 1,
-            pageSize: 10
-        );
-
-        Assert.Equal(2, result.TotalCount);
-        Assert.Equal(["Тестовый заголовок 1", "Тестовый заголовок 2"], result.Items.Select(e => e.Title));
     }
 }

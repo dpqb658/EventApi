@@ -12,7 +12,12 @@ public class EventConfiguration : IEntityTypeConfiguration<Event>
     /// <inheritdoc/>
     public void Configure(EntityTypeBuilder<Event> builder)
     {
-        builder.ToTable("events");
+        builder.ToTable("events", table =>
+            table.HasCheckConstraint(
+                "CK_events_available_seats_non_negative",
+                "\"available_seats\" >= 0"
+            )
+        );
 
         builder.HasKey(e => e.Id);
 
