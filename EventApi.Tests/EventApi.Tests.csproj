@@ -19,6 +19,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\EventApi.Application\EventApi.Application.csproj" />
+    <ProjectReference Include="..\EventApi.Infrastructure\EventApi.Infrastructure.csproj" />
     <ProjectReference Include="..\EventApi.Web\EventApi.Web.csproj" />
   </ItemGroup>
 
