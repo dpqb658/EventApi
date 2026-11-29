@@ -2,7 +2,7 @@ using EventApi.Constants;
 using Microsoft.AspNetCore.Mvc;
 using System.Net.Mime;
 
-namespace EventApi.Extensions;
+namespace EventApi.Web.Extensions;
 
 /// <summary>
 /// Обработчик исключений валидации.

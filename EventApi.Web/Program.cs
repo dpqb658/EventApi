@@ -1,8 +1,8 @@
 using EventApi.Background;
 using EventApi.DataAccess;
 using EventApi.DataAccess.Repositories;
-using EventApi.Extensions;
-using EventApi.Middleware;
+using EventApi.Web.Extensions;
+using EventApi.Web.Middleware;
 using EventApi.Services;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;

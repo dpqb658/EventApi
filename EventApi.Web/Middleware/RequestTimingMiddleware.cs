@@ -1,6 +1,6 @@
 ﻿using System.Diagnostics;
 
-namespace EventApi.Middleware;
+namespace EventApi.Web.Middleware;
 
 /// <summary>
 /// Класс для измерения времени обработки HTTP-запроса.

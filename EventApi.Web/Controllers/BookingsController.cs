@@ -3,7 +3,7 @@ using EventApi.Models;
 using EventApi.Services;
 using Microsoft.AspNetCore.Mvc;
 
-namespace EventApi.Controllers;
+namespace EventApi.Web.Controllers;
 
 /// <summary>
 /// Контроллер для управления бронированиями.

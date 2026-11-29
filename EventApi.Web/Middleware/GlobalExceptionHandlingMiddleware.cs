@@ -5,7 +5,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Net.Mime;
 using System.Text.Json;
 
-namespace EventApi.Middleware;
+namespace EventApi.Web.Middleware;
 
 /// <summary>
 /// Глобальный обработчик необработанных исключений.
