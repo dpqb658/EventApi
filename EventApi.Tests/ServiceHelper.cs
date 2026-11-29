@@ -1,23 +1,24 @@
 using EventApi.Application.Abstractions;
 using EventApi.Application.Services;
-using EventApi.DataAccess;
-using EventApi.DataAccess.Repositories;
 using EventApi.Domain.Entities;
+using EventApi.Infrastructure.DataAccess;
+using EventApi.Infrastructure.DataAccess.Repositories;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EventApi.Tests;
 
-public class ServiceHelper : IDisposable
+public class ServiceHelper : IAsyncDisposable
 {
     private static readonly DateTime BaseDate = DateTime.UtcNow;
     private readonly ServiceProvider _serviceProvider;
-    private readonly IServiceScope _scope;
+    private readonly AsyncServiceScope _scope;
 
     private ServiceHelper(ServiceProvider serviceProvider)
     {
         _serviceProvider = serviceProvider;
-        _scope = serviceProvider.CreateScope();
+        _scope = serviceProvider.CreateAsyncScope();
     }
 
     /// <summary>
@@ -27,6 +28,10 @@ public class ServiceHelper : IDisposable
     {
         var dbName = Guid.NewGuid().ToString();
         var services = new ServiceCollection();
+        services.AddDbContext<AppDbContext>(options => options
+            .UseInMemoryDatabase(dbName)
+            .ConfigureWarnings(w => w.Ignore(InMemoryEventId.TransactionIgnoredWarning)));
+        services.AddScoped<ITransactionManager, TransactionManager>();
         services.AddScoped<IEventService, EventService>();
         services.AddScoped<IBookingService, BookingService>();
         services.AddScoped<IEventRepository, EventRepository>();
@@ -46,9 +51,9 @@ public class ServiceHelper : IDisposable
     /// <summary>
     /// Метод открывает новый scope с собственными сервисами и контекстом.
     /// </summary>
-    public IServiceScope CreateScope()
+    public AsyncServiceScope CreateScope()
     {
-        return _serviceProvider.CreateScope();
+        return _serviceProvider.CreateAsyncScope();
     }
 
     /// <summary>
@@ -135,10 +140,10 @@ public class ServiceHelper : IDisposable
         throw new TimeoutException();
     }
 
-    public void Dispose()
+    public async ValueTask DisposeAsync()
     {
-        _scope.Dispose();
-        _serviceProvider.Dispose();
+        await _scope.DisposeAsync();
+        await _serviceProvider.DisposeAsync();
         GC.SuppressFinalize(this);
     }
 }

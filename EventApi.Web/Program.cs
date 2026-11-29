@@ -1,8 +1,7 @@
-using EventApi.Application.Abstractions;
 using EventApi.Application.Background;
 using EventApi.Application.Services;
-using EventApi.DataAccess;
-using EventApi.DataAccess.Repositories;
+using EventApi.Infrastructure.DataAccess;
+using EventApi.Infrastructure.Extensions;
 using EventApi.Web.Extensions;
 using EventApi.Web.Middleware;
 using Microsoft.EntityFrameworkCore;
@@ -27,13 +26,9 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 // Dependency Injection
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))
-);
+builder.Services.AddInfrastructure(builder.Configuration.GetConnectionString("DefaultConnection")!);
 builder.Services.AddScoped<IEventService, EventService>();
 builder.Services.AddScoped<IBookingService, BookingService>();
-builder.Services.AddScoped<IEventRepository, EventRepository>();
-builder.Services.AddScoped<IBookingRepository, BookingRepository>();
 builder.Services.AddHostedService<BookingProcessingService>();
 
 var app = builder.Build();

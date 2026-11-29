@@ -2,7 +2,7 @@ using EventApi.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace EventApi.DataAccess.Configurations;
+namespace EventApi.Infrastructure.DataAccess.Configurations;
 
 /// <summary>
 /// Конфигурация сущности мероприятия.

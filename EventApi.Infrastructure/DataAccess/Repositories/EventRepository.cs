@@ -3,7 +3,7 @@ using EventApi.Application.DTOs;
 using EventApi.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace EventApi.DataAccess.Repositories;
+namespace EventApi.Infrastructure.DataAccess.Repositories;
 
 /// <summary>
 /// Репозиторий для работы с мероприятиями.

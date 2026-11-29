@@ -147,7 +147,7 @@ public class BookingProcessingService(ILogger<BookingProcessingService> logger, 
             await _processingSemaphore.WaitAsync();
             try
             {
-                using var scope = _scopeFactory.CreateScope();
+                await using var scope = _scopeFactory.CreateAsyncScope();
 
                 var transactionManager = scope.ServiceProvider.GetRequiredService<ITransactionManager>();
                 var bookingRepository = scope.ServiceProvider.GetRequiredService<IBookingRepository>();

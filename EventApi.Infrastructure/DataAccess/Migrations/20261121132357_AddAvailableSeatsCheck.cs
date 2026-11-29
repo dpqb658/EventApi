@@ -2,7 +2,7 @@
 
 #nullable disable
 
-namespace EventApi.DataAccess.Migrations
+namespace EventApi.Infrastructure.DataAccess.Migrations
 {
     /// <inheritdoc />
     public partial class AddAvailableSeatsCheck : Migration

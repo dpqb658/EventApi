@@ -6,7 +6,7 @@ using Xunit;
 
 namespace EventApi.Tests;
 
-public class EventServiceTests : IDisposable
+public class EventServiceTests : IAsyncDisposable
 {
     private static readonly DateTime BaseDate = DateTime.UtcNow;
     private readonly ServiceHelper _serviceHelper;
@@ -18,9 +18,9 @@ public class EventServiceTests : IDisposable
         _eventService = _serviceHelper.GetService<IEventService>();
     }
 
-    public void Dispose()
+    public async ValueTask DisposeAsync()
     {
-        _serviceHelper.Dispose();
+        await _serviceHelper.DisposeAsync();
         GC.SuppressFinalize(this);
     }
 

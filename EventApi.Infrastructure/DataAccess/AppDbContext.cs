@@ -1,7 +1,7 @@
 using EventApi.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace EventApi.DataAccess;
+namespace EventApi.Infrastructure.DataAccess;
 
 /// <summary>
 /// Контекст базы данных приложения.
