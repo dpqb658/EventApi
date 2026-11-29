@@ -1,6 +1,6 @@
-using EventApi.Background;
+using EventApi.Application.Background;
+using EventApi.Application.Services;
 using EventApi.Domain.Entities;
-using EventApi.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;

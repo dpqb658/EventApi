@@ -1,5 +1,6 @@
+using EventApi.Application.Abstractions;
+using EventApi.Application.DTOs;
 using EventApi.Domain.Entities;
-using EventApi.DTOs;
 using Microsoft.EntityFrameworkCore;
 
 namespace EventApi.DataAccess.Repositories;

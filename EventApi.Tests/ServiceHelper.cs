@@ -1,7 +1,8 @@
+using EventApi.Application.Abstractions;
+using EventApi.Application.Services;
 using EventApi.DataAccess;
 using EventApi.DataAccess.Repositories;
 using EventApi.Domain.Entities;
-using EventApi.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -26,7 +27,6 @@ public class ServiceHelper : IDisposable
     {
         var dbName = Guid.NewGuid().ToString();
         var services = new ServiceCollection();
-        services.AddDbContext<AppDbContext>(options => options.UseInMemoryDatabase(dbName));
         services.AddScoped<IEventService, EventService>();
         services.AddScoped<IBookingService, BookingService>();
         services.AddScoped<IEventRepository, EventRepository>();

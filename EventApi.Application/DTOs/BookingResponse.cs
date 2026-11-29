@@ -1,6 +1,6 @@
 using EventApi.Domain.Entities;
 
-namespace EventApi.DTOs;
+namespace EventApi.Application.DTOs;
 
 /// <summary>
 /// Класс, содержащий информацию о бронировании для ответа.

@@ -1,6 +1,6 @@
+using EventApi.Application.DTOs;
+using EventApi.Application.Services;
 using EventApi.Domain.Entities;
-using EventApi.DTOs;
-using EventApi.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EventApi.Web.Controllers;

@@ -1,10 +1,12 @@
-using EventApi.Constants;
-using EventApi.DataAccess;
-using EventApi.DataAccess.Repositories;
+using EventApi.Application.Abstractions;
+using EventApi.Application.Constants;
 using EventApi.Domain.Constants;
 using EventApi.Domain.Entities;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 
-namespace EventApi.Background;
+namespace EventApi.Application.Background;
 
 /// <summary>
 /// Сервис, параллельно обрабатывающий очередь бронирований в фоне.
@@ -147,7 +149,7 @@ public class BookingProcessingService(ILogger<BookingProcessingService> logger, 
             {
                 using var scope = _scopeFactory.CreateScope();
 
-                var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                var transactionManager = scope.ServiceProvider.GetRequiredService<ITransactionManager>();
                 var bookingRepository = scope.ServiceProvider.GetRequiredService<IBookingRepository>();
                 var eventRepository = scope.ServiceProvider.GetRequiredService<IEventRepository>();
 
@@ -157,7 +159,7 @@ public class BookingProcessingService(ILogger<BookingProcessingService> logger, 
                     return;
                 }
 
-                await using var transaction = await dbContext.Database.BeginTransactionAsync();
+                await transactionManager.BeginTransactionAsync();
 
                 booking.Reject();
                 await bookingRepository.UpdateAsync(booking);
@@ -168,7 +170,7 @@ public class BookingProcessingService(ILogger<BookingProcessingService> logger, 
                 }
 
                 await bookingRepository.SaveChangesAsync();
-                await transaction.CommitAsync();
+                await transactionManager.CommitAsync();
             }
             finally
             {

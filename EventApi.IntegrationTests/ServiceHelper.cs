@@ -1,8 +1,8 @@
+using EventApi.Application.Services;
 using EventApi.DataAccess;
 using EventApi.DataAccess.Repositories;
 using EventApi.Domain.Entities;
 using EventApi.Domain.Exceptions;
-using EventApi.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace EventApi.IntegrationTests;
@@ -16,7 +16,6 @@ public class ServiceHelper(DatabaseHelper database)
     public static BookingService CreateBookingService(AppDbContext context)
     {
         return new BookingService(
-            context,
             new EventRepository(context),
             new BookingRepository(context)
         );

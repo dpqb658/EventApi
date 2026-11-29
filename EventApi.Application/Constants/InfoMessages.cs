@@ -1,4 +1,4 @@
-﻿namespace EventApi.Constants;
+﻿namespace EventApi.Application.Constants;
 
 /// <summary>
 /// Класс с информационными сообщениями.

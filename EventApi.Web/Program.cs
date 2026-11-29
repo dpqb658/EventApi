@@ -1,7 +1,8 @@
-using EventApi.Background;
+using EventApi.Application.Abstractions;
+using EventApi.Application.Background;
+using EventApi.Application.Services;
 using EventApi.DataAccess;
 using EventApi.DataAccess.Repositories;
-using EventApi.Services;
 using EventApi.Web.Extensions;
 using EventApi.Web.Middleware;
 using Microsoft.EntityFrameworkCore;

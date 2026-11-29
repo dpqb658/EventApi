@@ -1,17 +1,16 @@
-using EventApi.DataAccess;
-using EventApi.DataAccess.Repositories;
+using EventApi.Application.Abstractions;
 using EventApi.Domain.Constants;
 using EventApi.Domain.Entities;
 using EventApi.Domain.Exceptions;
 
-namespace EventApi.Services;
+namespace EventApi.Application.Services;
 
 /// <summary>
 /// Сервис для управления бронированиями.
 /// </summary>
-public class BookingService(AppDbContext context, IEventRepository eventRepository, IBookingRepository bookingRepository) : IBookingService
+public class BookingService(ITransactionManager transactionManager, IEventRepository eventRepository, IBookingRepository bookingRepository) : IBookingService
 {
-    private readonly AppDbContext _context = context;
+    private readonly ITransactionManager _transactionManager = transactionManager;
     private readonly IEventRepository _eventRepository = eventRepository;
     private readonly IBookingRepository _bookingRepository = bookingRepository;
 
@@ -25,7 +24,7 @@ public class BookingService(AppDbContext context, IEventRepository eventReposito
             throw new NotFoundException(string.Format(ErrorMessages.EventNotFound, eventId));
         }
 
-        await using var transaction = await _context.Database.BeginTransactionAsync(ct);
+        await _transactionManager.BeginTransactionAsync(ct);
         if (!await _eventRepository.ReserveSeatsAsync(eventId, ct))
         {
             throw new NoAvailableSeatsException();
@@ -34,7 +33,7 @@ public class BookingService(AppDbContext context, IEventRepository eventReposito
         var booking = Booking.Create(eventId);
         await _bookingRepository.AddAsync(booking, ct);
         await _bookingRepository.SaveChangesAsync(ct);
-        await transaction.CommitAsync(ct);
+        await _transactionManager.CommitAsync(ct);
 
         return booking;
     }

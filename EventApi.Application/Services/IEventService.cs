@@ -1,7 +1,7 @@
+using EventApi.Application.DTOs;
 using EventApi.Domain.Entities;
-using EventApi.DTOs;
 
-namespace EventApi.Services;
+namespace EventApi.Application.Services;
 
 /// <summary>
 /// Интерфейс для управления мероприятием.

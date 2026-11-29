@@ -1,7 +1,7 @@
+using EventApi.Application.DTOs;
 using EventApi.Domain.Entities;
-using EventApi.DTOs;
 
-namespace EventApi.DataAccess.Repositories;
+namespace EventApi.Application.Abstractions;
 
 /// <summary>
 /// Интерфейс репозитория для работы с мероприятиями.

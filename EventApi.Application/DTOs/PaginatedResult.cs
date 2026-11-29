@@ -1,4 +1,4 @@
-namespace EventApi.DTOs;
+namespace EventApi.Application.DTOs;
 
 /// <summary>
 /// Класс, содержащий результат с разбивкой на страницы.

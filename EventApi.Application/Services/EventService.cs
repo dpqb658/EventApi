@@ -1,11 +1,11 @@
-using EventApi.DataAccess.Repositories;
+using EventApi.Application.Abstractions;
+using EventApi.Application.DTOs;
 using EventApi.Domain.Constants;
 using EventApi.Domain.Entities;
 using EventApi.Domain.Exceptions;
-using EventApi.DTOs;
 using System.ComponentModel.DataAnnotations;
 
-namespace EventApi.Services;
+namespace EventApi.Application.Services;
 
 /// <summary>
 /// Сервис для управления мероприятиями.

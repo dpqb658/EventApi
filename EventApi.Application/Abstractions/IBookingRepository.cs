@@ -1,6 +1,6 @@
 using EventApi.Domain.Entities;
 
-namespace EventApi.DataAccess.Repositories;
+namespace EventApi.Application.Abstractions;
 
 /// <summary>
 /// Интерфейс репозитория для работы с бронированиями.

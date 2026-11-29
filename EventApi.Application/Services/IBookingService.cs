@@ -1,6 +1,6 @@
 using EventApi.Domain.Entities;
 
-namespace EventApi.Services;
+namespace EventApi.Application.Services;
 
 /// <summary>
 /// Интерфейс для управления бронированиями.

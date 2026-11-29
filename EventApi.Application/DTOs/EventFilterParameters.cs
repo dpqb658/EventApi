@@ -1,7 +1,7 @@
 using EventApi.Domain.Constants;
 using System.ComponentModel.DataAnnotations;
 
-namespace EventApi.DTOs;
+namespace EventApi.Application.DTOs;
 
 /// <summary>
 /// Параметры для фильтрации и пагинации мероприятий.
