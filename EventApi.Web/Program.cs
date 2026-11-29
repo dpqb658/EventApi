@@ -1,5 +1,4 @@
-using EventApi.Application.Background;
-using EventApi.Application.Services;
+using EventApi.Application.Extensions;
 using EventApi.Infrastructure.DataAccess;
 using EventApi.Infrastructure.Extensions;
 using EventApi.Web.Extensions;
@@ -26,10 +25,8 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 // Dependency Injection
+builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration.GetConnectionString("DefaultConnection")!);
-builder.Services.AddScoped<IEventService, EventService>();
-builder.Services.AddScoped<IBookingService, BookingService>();
-builder.Services.AddHostedService<BookingProcessingService>();
 
 var app = builder.Build();
 
