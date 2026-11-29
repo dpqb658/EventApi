@@ -1,7 +1,7 @@
 using EventApi.DataAccess;
 using EventApi.DataAccess.Repositories;
-using EventApi.Exceptions;
-using EventApi.Models;
+using EventApi.Domain.Entities;
+using EventApi.Domain.Exceptions;
 using EventApi.Services;
 using Microsoft.EntityFrameworkCore;
 

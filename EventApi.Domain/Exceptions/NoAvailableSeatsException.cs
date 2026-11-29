@@ -1,6 +1,6 @@
-using EventApi.Constants;
+using EventApi.Domain.Constants;
 
-namespace EventApi.Exceptions;
+namespace EventApi.Domain.Exceptions;
 
 /// <summary>
 /// Исключение, когда нет свободных мест.

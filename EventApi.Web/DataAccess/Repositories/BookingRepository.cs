@@ -1,4 +1,4 @@
-using EventApi.Models;
+using EventApi.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace EventApi.DataAccess.Repositories;

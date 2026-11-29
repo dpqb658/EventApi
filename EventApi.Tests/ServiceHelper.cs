@@ -1,6 +1,6 @@
 using EventApi.DataAccess;
 using EventApi.DataAccess.Repositories;
-using EventApi.Models;
+using EventApi.Domain.Entities;
 using EventApi.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;

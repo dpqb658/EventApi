@@ -1,5 +1,6 @@
 using EventApi.Constants;
-using EventApi.Exceptions;
+using EventApi.Domain.Constants;
+using EventApi.Domain.Exceptions;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 using System.Net.Mime;

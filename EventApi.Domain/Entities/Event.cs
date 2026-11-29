@@ -1,7 +1,7 @@
-using EventApi.Constants;
+using EventApi.Domain.Constants;
 using System.ComponentModel.DataAnnotations;
 
-namespace EventApi.Models;
+namespace EventApi.Domain.Entities;
 
 /// <summary>
 /// Класс, содержащий информацию о мероприятии.

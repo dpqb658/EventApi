@@ -1,5 +1,5 @@
 using EventApi.DataAccess.Repositories;
-using EventApi.Models;
+using EventApi.Domain.Entities;
 using Xunit;
 
 namespace EventApi.IntegrationTests;

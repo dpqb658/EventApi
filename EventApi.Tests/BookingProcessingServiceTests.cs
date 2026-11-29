@@ -1,5 +1,5 @@
 using EventApi.Background;
-using EventApi.Models;
+using EventApi.Domain.Entities;
 using EventApi.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;

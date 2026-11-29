@@ -1,4 +1,5 @@
 using EventApi.Constants;
+using EventApi.Domain.Constants;
 using Microsoft.AspNetCore.Mvc;
 using System.Net.Mime;
 

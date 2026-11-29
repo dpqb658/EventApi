@@ -22,7 +22,7 @@ namespace EventApi.DataAccess.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("EventApi.Models.Booking", b =>
+            modelBuilder.Entity("EventApi.Domain.Entities.Booking", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -53,7 +53,7 @@ namespace EventApi.DataAccess.Migrations
                     b.ToTable("bookings", (string)null);
                 });
 
-            modelBuilder.Entity("EventApi.Models.Event", b =>
+            modelBuilder.Entity("EventApi.Domain.Entities.Event", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -94,9 +94,9 @@ namespace EventApi.DataAccess.Migrations
                         });
                 });
 
-            modelBuilder.Entity("EventApi.Models.Booking", b =>
+            modelBuilder.Entity("EventApi.Domain.Entities.Booking", b =>
                 {
-                    b.HasOne("EventApi.Models.Event", "Event")
+                    b.HasOne("EventApi.Domain.Entities.Event", "Event")
                         .WithMany("Bookings")
                         .HasForeignKey("EventId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -105,7 +105,7 @@ namespace EventApi.DataAccess.Migrations
                     b.Navigation("Event");
                 });
 
-            modelBuilder.Entity("EventApi.Models.Event", b =>
+            modelBuilder.Entity("EventApi.Domain.Entities.Event", b =>
                 {
                     b.Navigation("Bookings");
                 });

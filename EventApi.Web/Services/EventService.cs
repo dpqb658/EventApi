@@ -1,8 +1,8 @@
-using EventApi.Constants;
 using EventApi.DataAccess.Repositories;
+using EventApi.Domain.Constants;
+using EventApi.Domain.Entities;
+using EventApi.Domain.Exceptions;
 using EventApi.DTOs;
-using EventApi.Exceptions;
-using EventApi.Models;
 using System.ComponentModel.DataAnnotations;
 
 namespace EventApi.Services;

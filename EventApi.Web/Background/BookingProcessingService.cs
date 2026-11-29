@@ -1,7 +1,8 @@
 using EventApi.Constants;
 using EventApi.DataAccess;
 using EventApi.DataAccess.Repositories;
-using EventApi.Models;
+using EventApi.Domain.Constants;
+using EventApi.Domain.Entities;
 
 namespace EventApi.Background;
 

@@ -1,4 +1,4 @@
-namespace EventApi.Constants;
+namespace EventApi.Domain.Constants;
 
 /// <summary>
 /// Класс с сообщениями об ошибках валидации.

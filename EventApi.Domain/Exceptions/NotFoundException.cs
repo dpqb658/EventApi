@@ -1,4 +1,4 @@
-namespace EventApi.Exceptions;
+namespace EventApi.Domain.Exceptions;
 
 /// <summary>
 /// Исключение, когда запрошенная запись не найдена.

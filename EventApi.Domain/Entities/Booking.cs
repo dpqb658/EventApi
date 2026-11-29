@@ -1,4 +1,4 @@
-namespace EventApi.Models;
+namespace EventApi.Domain.Entities;
 
 /// <summary>
 /// Класс, содержащий информацию о бронировании мероприятия.
