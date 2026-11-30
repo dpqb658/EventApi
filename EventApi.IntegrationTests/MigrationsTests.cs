@@ -1,5 +1,5 @@
-using EventApi.DataAccess.Repositories;
-using EventApi.Models;
+using EventApi.Domain.Entities;
+using EventApi.Infrastructure.DataAccess.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Xunit;

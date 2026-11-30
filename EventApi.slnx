@@ -1,5 +1,8 @@
 <Solution>
-  <Project Path="EventApi/EventApi.csproj" />
+  <Project Path="EventApi.Domain/EventApi.Domain.csproj" />
+  <Project Path="EventApi.Application/EventApi.Application.csproj" />
+  <Project Path="EventApi.Infrastructure/EventApi.Infrastructure.csproj" />
+  <Project Path="EventApi.Web/EventApi.Web.csproj" />
   <Project Path="EventApi.IntegrationTests/EventApi.IntegrationTests.csproj" />
   <Project Path="EventApi.Tests/EventApi.Tests.csproj" />
 </Solution>

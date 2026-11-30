@@ -1,5 +1,5 @@
-using EventApi.Constants;
-using EventApi.DTOs;
+using EventApi.Application.DTOs;
+using EventApi.Domain.Constants;
 using System.ComponentModel.DataAnnotations;
 using Xunit;
 

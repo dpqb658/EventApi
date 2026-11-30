@@ -1,14 +1,14 @@
-using EventApi.DataAccess;
-using EventApi.Exceptions;
-using EventApi.Models;
-using EventApi.Services;
+using EventApi.Application.Services;
+using EventApi.Domain.Entities;
+using EventApi.Domain.Exceptions;
+using EventApi.Infrastructure.DataAccess;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace EventApi.Tests;
 
-public class BookingServiceTests : IDisposable
+public class BookingServiceTests : IAsyncDisposable
 {
     private readonly ServiceHelper _serviceHelper;
     private readonly IEventService _eventService;
@@ -21,9 +21,9 @@ public class BookingServiceTests : IDisposable
         _bookingService = _serviceHelper.GetService<IBookingService>();
     }
 
-    public void Dispose()
+    public async ValueTask DisposeAsync()
     {
-        _serviceHelper.Dispose();
+        await _serviceHelper.DisposeAsync();
         GC.SuppressFinalize(this);
     }
 
@@ -65,7 +65,7 @@ public class BookingServiceTests : IDisposable
         var created = await _serviceHelper.CreatePendingBookingAsync();
 
         // Act
-        using var readScope = _serviceHelper.CreateScope();
+        await using var readScope = _serviceHelper.CreateScope();
         var readBookingService = readScope.ServiceProvider.GetRequiredService<IBookingService>();
         var result = await readBookingService.GetBookingByIdAsync(created.Id);
 
@@ -93,7 +93,7 @@ public class BookingServiceTests : IDisposable
         }
 
         // Act
-        using var readScope = _serviceHelper.CreateScope();
+        await using var readScope = _serviceHelper.CreateScope();
         var readBookingService = readScope.ServiceProvider.GetRequiredService<IBookingService>();
         var result = await readBookingService.GetBookingByIdAsync(created.Id);
 

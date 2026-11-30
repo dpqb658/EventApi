@@ -1,13 +1,13 @@
-using EventApi.Background;
-using EventApi.Models;
-using EventApi.Services;
+using EventApi.Application.Background;
+using EventApi.Application.Services;
+using EventApi.Domain.Entities;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
 namespace EventApi.Tests;
 
-public class BookingProcessingServiceTests : IDisposable
+public class BookingProcessingServiceTests : IAsyncDisposable
 {
     private readonly ServiceHelper _serviceHelper;
     private readonly BookingProcessingService _processingService;
@@ -89,9 +89,9 @@ public class BookingProcessingServiceTests : IDisposable
         }
     }
 
-    public void Dispose()
+    public async ValueTask DisposeAsync()
     {
-        _serviceHelper.Dispose();
+        await _serviceHelper.DisposeAsync();
         GC.SuppressFinalize(this);
     }
 }

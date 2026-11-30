@@ -4,6 +4,13 @@ REST API сервис для управления мероприятиями и 
 Проект реализован на ASP.NET Core Web API.
 Данные хранятся в PostgreSQL.
 
+## Структура проекта
+
+* `EventApi.Domain` - сущности и доменные исключения.
+* `EventApi.Application` - сервисы, интерфейсы, DTO, фоновый обработчик броней.
+* `EventApi.Infrastructure` - работа с базой данных, репозитории, транзакции и миграции EF Core.
+* `EventApi.Web` - контроллеры, middleware и `Program.cs` с подключением зависимостей.
+
 ## Запуск проекта
 
 Для запуска требуется:
@@ -22,7 +29,7 @@ git clone https://github.com/dpqb658/EventApi.git
 cd EventApi
 ```
 
-3. Настройте подключение к PostgreSQL в `EventApi/appsettings.json`:
+3. Настройте подключение к PostgreSQL в `EventApi.Web/appsettings.json`:
 
 ```json
 {
@@ -38,7 +45,7 @@ cd EventApi
 * Локально через user secrets в Dev среде:
 
 ```bash
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=eventapi;Username=postgres;Password=<пароль>" --project EventApi
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=eventapi;Username=postgres;Password=<пароль>" --project EventApi.Web
 ```
 
 * Через окружение, CI/CD или vault с помощью переменной `ConnectionStrings__DefaultConnection`:
@@ -64,7 +71,7 @@ dotnet build
 6. Запустите приложение:
 
 ```bash
-dotnet run
+dotnet run --project EventApi.Web
 ```
 
 После запуска Swagger доступен по адресу:
@@ -410,20 +417,20 @@ seq 1 20 | xargs -P 20 -I {} sh -c '
 
 В проекте используется Entity Framework Core с провайдером Npgsql для PostgreSQL:
 
-* Контекст `AppDbContext` (`EventApi/DataAccess`) содержит наборы `Events` и `Bookings`;
+* Контекст `AppDbContext` (`EventApi.Infrastructure/DataAccess`) содержит наборы `Events` и `Bookings`;
 * Мероприятия хранятся в таблице `events`, а бронирования в таблице `bookings`;
-* Миграции для БД находятся в директории `EventApi/DataAccess/Migrations`;
+* Миграции для БД находятся в директории `EventApi.Infrastructure/DataAccess/Migrations`;
 
-Для управления миграциями используется утилита `dotnet ef`, команды выполняются в директории проекта `EventApi`.
+Для управления миграциями используется утилита `dotnet ef`, команды выполняются из корня проекта.
 
 Создать миграцию:
 
 ```bash
-dotnet ef migrations add <Название миграции>
+dotnet ef migrations add <Название миграции> --project EventApi.Infrastructure --startup-project EventApi.Web
 ```
 
 Применить миграции:
 
 ```bash
-dotnet ef database update
+dotnet ef database update --project EventApi.Infrastructure --startup-project EventApi.Web
 ```
