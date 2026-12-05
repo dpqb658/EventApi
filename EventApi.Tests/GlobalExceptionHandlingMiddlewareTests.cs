@@ -35,6 +35,7 @@ public class GlobalExceptionHandlingMiddlewareTests
         Assert.Equal(StatusCodes.Status400BadRequest, context.Response.StatusCode);
         Assert.Equal(MediaTypeNames.Application.ProblemJson, context.Response.ContentType);
         Assert.Equal(ValidationMessages.TitleRequired, response.Detail);
+        Assert.Equal(context.Request.Path, response.Instance);
     }
 
     /// <summary>
@@ -59,6 +60,7 @@ public class GlobalExceptionHandlingMiddlewareTests
         Assert.Equal(StatusCodes.Status404NotFound, context.Response.StatusCode);
         Assert.Equal(MediaTypeNames.Application.ProblemJson, context.Response.ContentType);
         Assert.Equal(string.Format(ErrorMessages.EventNotFound, id), response.Detail);
+        Assert.Equal(context.Request.Path, response.Instance);
     }
 
     /// <summary>
@@ -83,6 +85,7 @@ public class GlobalExceptionHandlingMiddlewareTests
         Assert.Equal(StatusCodes.Status409Conflict, context.Response.StatusCode);
         Assert.Equal(MediaTypeNames.Application.ProblemJson, context.Response.ContentType);
         Assert.Equal(string.Format(ErrorMessages.NoAvailableSeatsError, eventId), response.Detail);
+        Assert.Equal(context.Request.Path, response.Instance);
     }
 
     /// <summary>
@@ -106,6 +109,7 @@ public class GlobalExceptionHandlingMiddlewareTests
         Assert.Equal(StatusCodes.Status500InternalServerError, context.Response.StatusCode);
         Assert.Equal(MediaTypeNames.Application.ProblemJson, context.Response.ContentType);
         Assert.Equal(ErrorMessages.InternalServerError, response.Detail);
+        Assert.Equal(context.Request.Path, response.Instance);
     }
 
     /// <summary>

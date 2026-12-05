@@ -40,7 +40,8 @@ public static class ServiceCollectionExtensions
                 {
                     Type = ProblemDetailsTypes.Validation,
                     Title = ProblemDetailsTitles.Validation,
-                    Status = StatusCodes.Status400BadRequest
+                    Status = StatusCodes.Status400BadRequest,
+                    Instance = context.HttpContext.Request.Path
                 };
 
                 return new BadRequestObjectResult(error)

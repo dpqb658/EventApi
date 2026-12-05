@@ -67,7 +67,8 @@ public class GlobalExceptionHandlingMiddleware(RequestDelegate next, ILogger<Glo
             Type = type,
             Title = title,
             Status = statusCode,
-            Detail = message
+            Detail = message,
+            Instance = httpContext.Request.Path
         };
 
         httpContext.Response.Clear();
