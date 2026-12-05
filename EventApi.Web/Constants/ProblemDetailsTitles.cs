@@ -18,5 +18,5 @@ public static class ProblemDetailsTitles
     /// <summary>
     /// Краткое описание ошибки об отсутствии свободных мест на мероприятии.
     /// </summary>
-    public const string NoAvailableSeats = "No available seats for this event";
+    public const string NoAvailableSeats = "Нет свободных мест.";
 }

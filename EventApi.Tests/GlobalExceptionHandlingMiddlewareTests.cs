@@ -46,7 +46,8 @@ public class GlobalExceptionHandlingMiddlewareTests
     {
         // Arrange
         var context = CreateContext();
-        var middleware = CreateMiddleware(_ => throw new NotFoundException(ErrorMessages.EventNotFound));
+        var id = Guid.NewGuid();
+        var middleware = CreateMiddleware(_ => throw new NotFoundException(ErrorMessages.EventNotFound, id));
 
         // Act
         await middleware.InvokeAsync(context);
@@ -57,7 +58,7 @@ public class GlobalExceptionHandlingMiddlewareTests
         Assert.Equal(ProblemDetailsTitles.NotFound, response.Title);
         Assert.Equal(StatusCodes.Status404NotFound, context.Response.StatusCode);
         Assert.Equal(MediaTypeNames.Application.ProblemJson, context.Response.ContentType);
-        Assert.Equal(ErrorMessages.EventNotFound, response.Detail);
+        Assert.Equal(string.Format(ErrorMessages.EventNotFound, id), response.Detail);
     }
 
     /// <summary>
@@ -69,7 +70,8 @@ public class GlobalExceptionHandlingMiddlewareTests
     {
         // Arrange
         var context = CreateContext();
-        var middleware = CreateMiddleware(_ => throw new NoAvailableSeatsException());
+        var eventId = Guid.NewGuid();
+        var middleware = CreateMiddleware(_ => throw new NoAvailableSeatsException(eventId));
 
         // Act
         await middleware.InvokeAsync(context);
@@ -80,7 +82,7 @@ public class GlobalExceptionHandlingMiddlewareTests
         Assert.Equal(ProblemDetailsTitles.NoAvailableSeats, response.Title);
         Assert.Equal(StatusCodes.Status409Conflict, context.Response.StatusCode);
         Assert.Equal(MediaTypeNames.Application.ProblemJson, context.Response.ContentType);
-        Assert.Equal(ErrorMessages.NoAvailableSeatsError, response.Detail);
+        Assert.Equal(string.Format(ErrorMessages.NoAvailableSeatsError, eventId), response.Detail);
     }
 
     /// <summary>

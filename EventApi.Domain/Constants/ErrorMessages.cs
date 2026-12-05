@@ -33,7 +33,7 @@ public static class ErrorMessages
     /// <summary>
     /// Сообщение об отсутствии свободных мест на мероприятии.
     /// </summary>
-    public const string NoAvailableSeatsError = "No available seats for this event";
+    public const string NoAvailableSeatsError = "На мероприятии «{0}» нет свободных мест.";
 
     /// <summary>
     /// Сообщение об ошибке при отклонении бронирования.

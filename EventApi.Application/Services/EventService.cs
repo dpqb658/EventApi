@@ -21,7 +21,7 @@ public class EventService(IEventRepository eventRepository) : IEventService
 
         var eventItem = await _eventRepository.GetByIdAsync(id, ct);
         return eventItem is null
-            ? throw new NotFoundException(string.Format(ErrorMessages.EventNotFound, id))
+            ? throw new NotFoundException(ErrorMessages.EventNotFound, id)
             : eventItem;
     }
 

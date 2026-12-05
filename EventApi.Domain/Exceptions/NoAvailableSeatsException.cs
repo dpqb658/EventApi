@@ -5,7 +5,7 @@ namespace EventApi.Domain.Exceptions;
 /// <summary>
 /// Исключение, когда нет свободных мест.
 /// </summary>
-/// <param name="message">Сообщение об ошибке.</param>
-public sealed class NoAvailableSeatsException(string message = ErrorMessages.NoAvailableSeatsError) : Exception(message)
+/// <param name="eventId">Идентификатор мероприятия.</param>
+public sealed class NoAvailableSeatsException(Guid eventId) : Exception(string.Format(ErrorMessages.NoAvailableSeatsError, eventId))
 {
 }

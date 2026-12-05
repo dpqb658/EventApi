@@ -21,13 +21,13 @@ public class BookingService(ITransactionManager transactionManager, IEventReposi
 
         if (await _eventRepository.GetByIdAsync(eventId, ct) is null)
         {
-            throw new NotFoundException(string.Format(ErrorMessages.EventNotFound, eventId));
+            throw new NotFoundException(ErrorMessages.EventNotFound, eventId);
         }
 
         await _transactionManager.BeginTransactionAsync(ct);
         if (!await _eventRepository.ReserveSeatsAsync(eventId, ct))
         {
-            throw new NoAvailableSeatsException();
+            throw new NoAvailableSeatsException(eventId);
         }
 
         var booking = Booking.Create(eventId);
@@ -46,7 +46,7 @@ public class BookingService(ITransactionManager transactionManager, IEventReposi
         var booking = await _bookingRepository.GetByIdAsync(bookingId, ct);
 
         return booking is null
-            ? throw new NotFoundException(string.Format(ErrorMessages.BookingNotFound, bookingId))
+            ? throw new NotFoundException(ErrorMessages.BookingNotFound, bookingId)
             : booking;
     }
 }
