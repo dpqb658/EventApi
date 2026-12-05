@@ -1,6 +1,6 @@
-using EventApi.Constants;
 using EventApi.Domain.Constants;
 using EventApi.Domain.Exceptions;
+using EventApi.Web.Constants;
 using EventApi.Web.Middleware;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;

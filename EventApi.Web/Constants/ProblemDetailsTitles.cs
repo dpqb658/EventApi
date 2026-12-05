@@ -1,4 +1,4 @@
-namespace EventApi.Constants;
+namespace EventApi.Web.Constants;
 
 /// <summary>
 /// Класс с кратким описанием ошибок.
