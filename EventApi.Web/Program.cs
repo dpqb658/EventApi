@@ -1,9 +1,7 @@
 using EventApi.Application.Extensions;
-using EventApi.Infrastructure.DataAccess;
 using EventApi.Infrastructure.Extensions;
 using EventApi.Web.Extensions;
 using EventApi.Web.Middleware;
-using Microsoft.EntityFrameworkCore;
 using System.Reflection;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -31,11 +29,7 @@ builder.Services.AddInfrastructure(builder.Configuration);
 var app = builder.Build();
 
 // Применяет миграции базы данных при запуске приложения
-using (var scope = app.Services.CreateScope())
-{
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    db.Database.Migrate();
-}
+app.Services.MigrateDatabase();
 
 // Swagger
 if (app.Environment.IsDevelopment())
