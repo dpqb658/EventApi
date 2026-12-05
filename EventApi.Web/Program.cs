@@ -1,7 +1,7 @@
 using EventApi.Application.Extensions;
 using EventApi.Infrastructure.Extensions;
+using EventApi.Middleware;
 using EventApi.Web.Extensions;
-using EventApi.Web.Middleware;
 using System.Reflection;
 
 var builder = WebApplication.CreateBuilder(args);

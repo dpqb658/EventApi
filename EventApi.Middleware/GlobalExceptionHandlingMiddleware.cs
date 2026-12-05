@@ -1,11 +1,13 @@
 using EventApi.Domain.Constants;
 using EventApi.Domain.Exceptions;
-using EventApi.Web.Constants;
+using EventApi.Middleware.Constants;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using System.Net.Mime;
 using System.Text.Json;
 
-namespace EventApi.Web.Middleware;
+namespace EventApi.Middleware;
 
 /// <summary>
 /// Глобальный обработчик необработанных исключений.

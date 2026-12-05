@@ -1,4 +1,4 @@
-namespace EventApi.Web.Constants;
+namespace EventApi.Middleware.Constants;
 
 /// <summary>
 /// Класс с URI ошибок.

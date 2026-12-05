@@ -1,6 +1,7 @@
-﻿using System.Diagnostics;
+﻿using Microsoft.AspNetCore.Http;
+using System.Diagnostics;
 
-namespace EventApi.Web.Middleware;
+namespace EventApi.Middleware;
 
 /// <summary>
 /// Класс для измерения времени обработки HTTP-запроса.
