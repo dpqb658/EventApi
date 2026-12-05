@@ -1,5 +1,5 @@
-using EventApi.Constants;
-using EventApi.DTOs;
+using EventApi.Application.DTOs;
+using EventApi.Domain.Constants;
 using System.ComponentModel.DataAnnotations;
 using Xunit;
 
@@ -49,7 +49,7 @@ public class DTOsTests
     }
 
     /// <summary>
-    /// Проверяет, что есть ошибка валидации при длине заголовка больше 250 символов.
+    /// Проверяет, что есть ошибка валидации, если длина заголовка больше максимальной.
     /// </summary>
     /// <param name="isCreate">Признак создания или обновления записи.</param>
     [Theory]
@@ -62,7 +62,7 @@ public class DTOsTests
             ? new CreateEventRequest()
             : new UpdateEventRequest();
 
-        dto.Title = new string('a', 251);
+        dto.Title = new string('a', ColumnLengths.TitleMaxLength + 1);
         dto.StartAt = BaseDate;
         dto.EndAt = BaseDate.AddHours(1);
         if (dto is CreateEventRequest createRequest)
@@ -85,6 +85,46 @@ public class DTOsTests
 
         Assert.Equal(ValidationMessages.TitleTooLong, result.ErrorMessage);
         Assert.Contains(nameof(EventRequestBase.Title), result.MemberNames);
+    }
+
+    /// <summary>
+    /// Проверяет, что есть ошибка валидации, если длина описания больше максимальной.
+    /// </summary>
+    /// <param name="isCreate">Признак создания или обновления записи.</param>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Validate_ShouldReturnError_WhenDescriptionIsTooLong(bool isCreate)
+    {
+        // Arrange
+        EventRequestBase dto = isCreate
+            ? new CreateEventRequest()
+            : new UpdateEventRequest();
+
+        dto.Title = "Заголовок";
+        dto.Description = new string('a', ColumnLengths.DescriptionMaxLength + 1);
+        dto.StartAt = BaseDate;
+        dto.EndAt = BaseDate.AddHours(1);
+        if (dto is CreateEventRequest createRequest)
+        {
+            createRequest.TotalSeats = 10;
+        }
+
+        var results = new List<ValidationResult>();
+
+        // Act
+        Validator.TryValidateObject(
+            dto,
+            new ValidationContext(dto),
+            results,
+            validateAllProperties: true
+        );
+
+        // Assert
+        var result = results.Single();
+
+        Assert.Equal(ValidationMessages.DescriptionTooLong, result.ErrorMessage);
+        Assert.Contains(nameof(EventRequestBase.Description), result.MemberNames);
     }
 
     /// <summary>

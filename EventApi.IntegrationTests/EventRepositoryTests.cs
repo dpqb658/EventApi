@@ -1,5 +1,5 @@
-using EventApi.DataAccess.Repositories;
-using EventApi.Models;
+using EventApi.Domain.Entities;
+using EventApi.Infrastructure.DataAccess.Repositories;
 using Xunit;
 
 namespace EventApi.IntegrationTests;
@@ -98,7 +98,12 @@ public class EventRepositoryTests(DatabaseHelper helper)
         Assert.NotNull(tracked);
 
         // Act
-        tracked.Title = "Новый заголовок";
+        tracked.Update(
+            "Новый заголовок",
+            tracked.Description,
+            tracked.StartAt,
+            tracked.EndAt
+        );
         await actRepository.UpdateAsync(tracked);
         await actRepository.SaveChangesAsync();
 
