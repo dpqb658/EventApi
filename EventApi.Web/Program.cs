@@ -26,7 +26,7 @@ builder.Services.AddSwaggerGen(options =>
 
 // Dependency Injection
 builder.Services.AddApplication();
-builder.Services.AddInfrastructure(builder.Configuration.GetConnectionString("DefaultConnection")!);
+builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
