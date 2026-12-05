@@ -1,5 +1,5 @@
 using EventApi.Domain.Constants;
-using System.ComponentModel.DataAnnotations;
+using EventApi.Domain.Exceptions;
 
 namespace EventApi.Domain.Entities;
 

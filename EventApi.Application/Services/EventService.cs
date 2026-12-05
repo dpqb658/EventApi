@@ -3,7 +3,6 @@ using EventApi.Application.DTOs;
 using EventApi.Domain.Constants;
 using EventApi.Domain.Entities;
 using EventApi.Domain.Exceptions;
-using System.ComponentModel.DataAnnotations;
 
 namespace EventApi.Application.Services;
 

@@ -1,7 +1,6 @@
 using EventApi.Application.Services;
 using EventApi.Domain.Constants;
 using EventApi.Domain.Exceptions;
-using System.ComponentModel.DataAnnotations;
 using Xunit;
 
 namespace EventApi.Tests;
