@@ -1,3 +1,4 @@
+using EventApi.Domain.Constants;
 using EventApi.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -28,11 +29,11 @@ public class EventConfiguration : IEntityTypeConfiguration<Event>
         builder.Property(e => e.Title)
             .HasColumnName("title")
             .IsRequired()
-            .HasMaxLength(250);
+            .HasMaxLength(ColumnLengths.TitleMaxLength);
 
         builder.Property(e => e.Description)
             .HasColumnName("description")
-            .HasMaxLength(2000);
+            .HasMaxLength(ColumnLengths.DescriptionMaxLength);
 
         builder.Property(e => e.StartAt)
             .HasColumnName("start_at")

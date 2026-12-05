@@ -12,12 +12,13 @@ public abstract class EventRequestBase : IValidatableObject
     /// Заголовок.
     /// </summary>    
     [Required(ErrorMessage = ValidationMessages.TitleRequired)]
-    [StringLength(250, ErrorMessage = ValidationMessages.TitleTooLong)]
+    [StringLength(ColumnLengths.TitleMaxLength, ErrorMessage = ValidationMessages.TitleTooLong)]
     public string? Title { get; set; }
 
     /// <summary>
     /// Описание.
     /// </summary>  
+    [StringLength(ColumnLengths.DescriptionMaxLength, ErrorMessage = ValidationMessages.DescriptionTooLong)]
     public string? Description { get; set; }
 
     /// <summary>

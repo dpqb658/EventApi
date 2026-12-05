@@ -16,6 +16,11 @@ public static class ValidationMessages
     public const string TitleTooLong = "Параметр Title не должен превышать 250 символов.";
 
     /// <summary>
+    /// Сообщение о максимальной длине описания.
+    /// </summary>
+    public const string DescriptionTooLong = "Параметр Description не должен превышать 2000 символов.";
+
+    /// <summary>
     /// Сообщение об обязательности для даты начала.
     /// </summary>
     public const string StartAtRequired = "Параметр StartAt обязателен для заполнения.";

@@ -29,10 +29,14 @@ public class EventServiceTests : IAsyncDisposable
     [Fact]
     public async Task Create_ShouldCreateEvent()
     {
+        // Arrange
+        var title = new string('a', ColumnLengths.TitleMaxLength);
+        var description = new string('a', ColumnLengths.DescriptionMaxLength);
+
         // Act
         var result = await _eventService.CreateAsync(
-            "Заголовок",
-            "Описание",
+            title,
+            description,
             BaseDate,
             BaseDate.AddHours(2),
             10
@@ -40,8 +44,8 @@ public class EventServiceTests : IAsyncDisposable
 
         // Assert
         Assert.NotEqual(Guid.Empty, result.Id);
-        Assert.Equal("Заголовок", result.Title);
-        Assert.Equal("Описание", result.Description);
+        Assert.Equal(title, result.Title);
+        Assert.Equal(description, result.Description);
         Assert.Equal(BaseDate, result.StartAt);
         Assert.Equal(BaseDate.AddHours(2), result.EndAt);
         Assert.Equal(10, result.TotalSeats);
@@ -162,6 +166,79 @@ public class EventServiceTests : IAsyncDisposable
     }
 
     /// <summary>
+    /// Проверяет, что есть ошибка при создании мероприятия с пустым заголовком.
+    /// </summary>
+    /// <param name="title">Заголовок.</param>
+    [Theory]
+    [InlineData("")]
+    [InlineData("  ")]
+    [InlineData(null)]
+    public async Task Create_ShouldThrowValidationException_WhenTitleIsEmpty(string? title)
+    {
+        // Act
+        var exception = await Assert.ThrowsAsync<ValidationException>(() =>
+            _eventService.CreateAsync(
+                title!,
+                null,
+                BaseDate,
+                BaseDate.AddHours(2),
+                10
+            )
+        );
+
+        // Assert
+        Assert.Equal(ValidationMessages.TitleRequired, exception.Message);
+    }
+
+    /// <summary>
+    /// Проверяет, что есть ошибка при создании мероприятия, если длина заголовка больше максимальной.
+    /// </summary>
+    [Fact]
+    public async Task Create_ShouldThrowValidationException_WhenTitleIsTooLong()
+    {
+        // Arrange
+        var title = new string('a', ColumnLengths.TitleMaxLength + 1);
+
+        // Act
+        var exception = await Assert.ThrowsAsync<ValidationException>(() =>
+            _eventService.CreateAsync(
+                title,
+                null,
+                BaseDate,
+                BaseDate.AddHours(2),
+                10
+            )
+        );
+
+        // Assert
+        Assert.Equal(ValidationMessages.TitleTooLong, exception.Message);
+    }
+
+    /// <summary>
+    /// Проверяет, что есть ошибка при создании мероприятия, если длина описания больше максимальной.
+    /// </summary>
+    [Fact]
+    public async Task Create_ShouldThrowValidationException_WhenDescriptionIsTooLong()
+    {
+        // Arrange
+        var description = new string('a', ColumnLengths.DescriptionMaxLength + 1);
+
+        // Act
+        var exception = await Assert.ThrowsAsync<ValidationException>(() =>
+            _eventService.CreateAsync(
+                "Заголовок",
+                description,
+                BaseDate,
+                BaseDate.AddHours(2),
+                10
+            )
+        );
+
+        // Assert
+        Assert.Equal(ValidationMessages.DescriptionTooLong, exception.Message);
+    }
+
+    /// <summary>
     /// Проверяет, что есть ошибка при создании мероприятия с некорректными датами.
     /// </summary>
     [Fact]
@@ -207,6 +284,102 @@ public class EventServiceTests : IAsyncDisposable
     }
 
     /// <summary>
+    /// Проверяет, что есть ошибка при обновлении мероприятия с пустым заголовком.
+    /// </summary>
+    /// <param name="title">Заголовок.</param>
+    [Theory]
+    [InlineData("")]
+    [InlineData("  ")]
+    [InlineData(null)]
+    public async Task Update_ShouldThrowValidationException_WhenTitleIsEmpty(string? title)
+    {
+        // Arrange
+        var created = await _eventService.CreateAsync(
+            "Заголовок",
+            null,
+            BaseDate,
+            BaseDate.AddHours(1),
+            10
+        );
+
+        // Act
+        var exception = await Assert.ThrowsAsync<ValidationException>(() =>
+            _eventService.UpdateAsync(
+                created.Id,
+                title!,
+                null,
+                BaseDate,
+                BaseDate.AddHours(1)
+            )
+        );
+
+        // Assert
+        Assert.Equal(ValidationMessages.TitleRequired, exception.Message);
+    }
+
+    /// <summary>
+    /// Проверяет, что есть ошибка при обновлении мероприятия, если длина заголовка больше максимальной.
+    /// </summary>
+    [Fact]
+    public async Task Update_ShouldThrowValidationException_WhenTitleIsTooLong()
+    {
+        // Arrange
+        var created = await _eventService.CreateAsync(
+            "Заголовок",
+            null,
+            BaseDate,
+            BaseDate.AddHours(1),
+            10
+        );
+        var title = new string('a', ColumnLengths.TitleMaxLength + 1);
+
+        // Act
+        var exception = await Assert.ThrowsAsync<ValidationException>(() =>
+            _eventService.UpdateAsync(
+                created.Id,
+                title,
+                null,
+                BaseDate,
+                BaseDate.AddHours(1)
+            )
+        );
+
+        // Assert
+        Assert.Equal(ValidationMessages.TitleTooLong, exception.Message);
+    }
+
+    /// <summary>
+    /// Проверяет, что есть ошибка при обновлении мероприятия, если длина описания больше максимальной.
+    /// </summary>
+    [Fact]
+    public async Task Update_ShouldThrowValidationException_WhenDescriptionIsTooLong()
+    {
+        // Arrange
+        var created = await _eventService.CreateAsync(
+            "Заголовок",
+            null,
+            BaseDate,
+            BaseDate.AddHours(1),
+            10
+        );
+        var description = new string('a', ColumnLengths.DescriptionMaxLength + 1);
+
+        // Act
+        var exception = await Assert.ThrowsAsync<ValidationException>(() =>
+            _eventService.UpdateAsync(
+                created.Id,
+                "Заголовок",
+                description,
+                BaseDate,
+                BaseDate.AddHours(1)
+            )
+        );
+
+        // Assert
+        Assert.Equal(ValidationMessages.DescriptionTooLong, exception.Message);
+    }
+
+    /// <summary>
     /// Проверяет, что есть ошибка при обновлении мероприятия с некорректными датами.
     /// </summary>
     [Fact]
@@ -234,6 +407,42 @@ public class EventServiceTests : IAsyncDisposable
 
         // Assert
         Assert.Equal(ValidationMessages.EndAtMustBeAfterStartAt, exception.Message);
+    }
+
+    /// <summary>
+    /// Проверяет, что мероприятие не изменилось, если обновление не прошло валидацию.
+    /// </summary>
+    [Fact]
+    public async Task Update_ShouldLeaveEventUnchanged_WhenEventIsInvalid()
+    {
+        // Arrange
+        var created = await _eventService.CreateAsync(
+            "Заголовок",
+            "Описание",
+            BaseDate,
+            BaseDate.AddHours(1),
+            10
+        );
+
+        // Act
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            _eventService.UpdateAsync(
+                created.Id,
+                string.Empty,
+                "Новое описание",
+                BaseDate.AddDays(1),
+                BaseDate.AddDays(2)
+            )
+        );
+
+        // Assert
+        var stored = await _eventService.GetByIdAsync(created.Id);
+        Assert.Equal(created.Title, stored.Title);
+        Assert.Equal(created.Description, stored.Description);
+        Assert.Equal(created.StartAt, stored.StartAt);
+        Assert.Equal(created.EndAt, stored.EndAt);
+        Assert.Equal(created.TotalSeats, stored.TotalSeats);
+        Assert.Equal(created.AvailableSeats, stored.AvailableSeats);
     }
 
     /// <summary>

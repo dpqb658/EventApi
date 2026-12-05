@@ -98,7 +98,12 @@ public class EventRepositoryTests(DatabaseHelper helper)
         Assert.NotNull(tracked);
 
         // Act
-        tracked.Title = "Новый заголовок";
+        tracked.Update(
+            "Новый заголовок",
+            tracked.Description,
+            tracked.StartAt,
+            tracked.EndAt
+        );
         await actRepository.UpdateAsync(tracked);
         await actRepository.SaveChangesAsync();
 

@@ -43,13 +43,13 @@ public class EventService(IEventRepository eventRepository) : IEventService
     /// <inheritdoc/>
     public async Task<Event> UpdateAsync(Guid id, string title, string? description, DateTime startAt, DateTime endAt, CancellationToken ct = default)
     {
-        ValidateDates(startAt, endAt);
-
         var eventItem = await GetByIdAsync(id, ct);
-        eventItem.Title = title;
-        eventItem.Description = description;
-        eventItem.StartAt = startAt;
-        eventItem.EndAt = endAt;
+        eventItem.Update(
+            title,
+            description,
+            startAt,
+            endAt
+        );
 
         await _eventRepository.UpdateAsync(eventItem, ct);
         await _eventRepository.SaveChangesAsync(ct);
@@ -71,20 +71,6 @@ public class EventService(IEventRepository eventRepository) : IEventService
         ValidatePage(page, pageSize);
 
         return await _eventRepository.GetListAsync(title, from, to, page, pageSize, ct);
-    }
-
-    /// <summary>
-    /// Валидация даты завершения.
-    /// </summary>
-    /// <param name="startAt">Дата и время начала.</param>
-    /// <param name="endAt">Дата и время завершения.</param>
-    /// <exception cref="ValidationException"></exception>
-    private static void ValidateDates(DateTime startAt, DateTime endAt)
-    {
-        if (endAt <= startAt)
-        {
-            throw new ValidationException(ValidationMessages.EndAtMustBeAfterStartAt);
-        }
     }
 
     /// <summary>
