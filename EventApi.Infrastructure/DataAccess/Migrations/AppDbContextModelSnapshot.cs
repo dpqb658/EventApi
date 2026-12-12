@@ -91,6 +91,8 @@ namespace EventApi.Infrastructure.DataAccess.Migrations
                     b.ToTable("events", null, t =>
                         {
                             t.HasCheckConstraint("CK_events_available_seats_non_negative", "\"available_seats\" >= 0");
+
+                            t.HasCheckConstraint("CK_events_total_seats_non_negative", "\"total_seats\" >= 0");
                         });
                 });
 
