@@ -44,4 +44,14 @@ public static class ErrorMessages
     /// Сообщение об ошибке при освобождения места.
     /// </summary>
     public const string SeatReleaseError = "Не удалось освободить место для мероприятия «{EventId}».";
+
+    /// <summary>
+    /// Сообщение об ошибке, что мероприятие уже началось.
+    /// </summary>
+    public const string EventAlreadyStarted = "Мероприятие «{0}» уже началось.";
+
+    /// <summary>
+    /// Сообщение об ошибке, что превышен лимит активных броней.
+    /// </summary>
+    public const string BookingLimitExceeded = "У пользователя «{0}» не может быть больше {1} активных броней.";
 }

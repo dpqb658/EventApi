@@ -26,6 +26,16 @@ public class Booking
     public Event Event { get; private set; } = null!;
 
     /// <summary>
+    /// Идентификатор пользователя.
+    /// </summary>
+    public Guid UserId { get; private set; }
+
+    /// <summary>
+    /// Пользователь.
+    /// </summary>
+    public User User { get; private set; } = null!;
+
+    /// <summary>
     /// Текущий статус брони.
     /// </summary>
     public BookingStatus Status { get; private set; } = BookingStatus.Pending;
@@ -68,4 +78,9 @@ public class Booking
     /// Отклоняет бронь.
     /// </summary>
     public void Reject() => ChangeStatus(BookingStatus.Rejected);
+
+    /// <summary>
+    /// Отменяет бронь.
+    /// </summary>
+    public void Cancel() => ChangeStatus(BookingStatus.Cancelled);
 }

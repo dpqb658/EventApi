@@ -1,7 +1,7 @@
 namespace EventApi.Domain.Constants;
 
 /// <summary>
-/// Класс с максимальными длинами колонок.
+/// Класс с длинами колонок.
 /// </summary>
 public static class ColumnLengths
 {
@@ -14,4 +14,9 @@ public static class ColumnLengths
     /// Максимальная длина описания.
     /// </summary>
     public const int DescriptionMaxLength = 2000;
+
+    /// <summary>
+    /// Максимальная длина логина.
+    /// </summary>
+    public const int LoginMaxLength = 64;
 }

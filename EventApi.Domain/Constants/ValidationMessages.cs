@@ -64,4 +64,19 @@ public static class ValidationMessages
     /// Сообщение о минимальном допустимом количестве мест.
     /// </summary>
     public const string TotalSeatsMin = "Параметр TotalSeats должен быть больше нуля.";
+
+    /// <summary>
+    /// Сообщение об обязательности логина.
+    /// </summary>
+    public const string LoginRequired = "Параметр Login обязателен для заполнения.";
+
+    /// <summary>
+    /// Сообщение о максимальной длине логина.
+    /// </summary>
+    public const string LoginTooLong = "Параметр Login не должен превышать 64 символа.";
+
+    /// <summary>
+    /// Сообщение об обязательности хеша пароля.
+    /// </summary>
+    public const string PasswordHashRequired = "Параметр PasswordHash обязателен для заполнения.";
 }
