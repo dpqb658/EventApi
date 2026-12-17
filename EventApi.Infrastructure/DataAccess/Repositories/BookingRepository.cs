@@ -31,6 +31,30 @@ public sealed class BookingRepository(AppDbContext context) : IBookingRepository
     }
 
     /// <inheritdoc/>
+    public async Task<Booking?> LockAsync(Guid id, CancellationToken ct = default)
+    {
+        return await _context.Bookings
+            .FromSqlRaw(
+                """
+                SELECT *
+                  FROM bookings
+                 WHERE id = {0} FOR UPDATE
+                """, id)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(ct);
+    }
+
+    /// <inheritdoc/>
+    public async Task<int> CountActiveByUserAsync(Guid userId, CancellationToken ct = default)
+    {
+        return await _context.Bookings
+            .AsNoTracking()
+            .CountAsync(b => b.UserId == userId && (
+                b.Status == BookingStatus.Pending || b.Status == BookingStatus.Confirmed
+            ), ct);
+    }
+
+    /// <inheritdoc/>
     public async Task AddAsync(Booking booking, CancellationToken ct = default)
     {
         await _context.Bookings.AddAsync(booking, ct);

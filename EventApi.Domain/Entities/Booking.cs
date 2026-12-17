@@ -54,9 +54,10 @@ public class Booking
     /// Метод создаёт новую бронь для мероприятия.
     /// </summary>
     /// <param name="eventId">Идентификатор мероприятия.</param>
-    public static Booking Create(Guid eventId)
+    /// <param name="userId">Идентификатор пользователя.</param>
+    public static Booking Create(Guid eventId, Guid userId)
     {
-        return new Booking { EventId = eventId };
+        return new Booking { EventId = eventId, UserId = userId };
     }
 
     /// <summary>

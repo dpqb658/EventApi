@@ -18,6 +18,11 @@ public class BookingResponse
     public Guid EventId { get; set; }
 
     /// <summary>
+    /// Идентификатор пользователя.
+    /// </summary>
+    public Guid UserId { get; set; }
+
+    /// <summary>
     /// Статус.
     /// </summary>
     public BookingStatus Status { get; set; }

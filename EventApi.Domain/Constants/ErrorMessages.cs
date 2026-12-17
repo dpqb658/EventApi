@@ -6,17 +6,17 @@ namespace EventApi.Domain.Constants;
 public static class ErrorMessages
 {
     /// <summary>
-    /// Сообщение о ненайденном мероприятии.
+    /// Сообщение об ошибке, что мероприятие не найдено.
     /// </summary>
     public const string EventNotFound = "Мероприятие с идентификатором «{0}» не найдено.";
 
     /// <summary>
-    /// Сообщение о ненайденном бронировании.
+    /// Сообщение об ошибке, что бронь не найдена.
     /// </summary>
     public const string BookingNotFound = "Бронь с идентификатором «{0}» не найдена.";
 
     /// <summary>
-    /// Сообщение об ошибке сервиса обработки задач бронирования.
+    /// Сообщение об ошибке, что в сервисе обработки задач бронирования произошла ошибка.
     /// </summary>
     public const string BookingProcessingServiceError = "В сервисе обработки задач бронирования произошла ошибка.";
 
@@ -46,6 +46,11 @@ public static class ErrorMessages
     public const string SeatReleaseError = "Не удалось освободить место для мероприятия «{EventId}».";
 
     /// <summary>
+    /// Сообщение об ошибке, что пользователь не найден.
+    /// </summary>
+    public const string UserNotFound = "Пользователь с идентификатором «{0}» не найден.";
+
+    /// <summary>
     /// Сообщение об ошибке, что мероприятие уже началось.
     /// </summary>
     public const string EventAlreadyStarted = "Мероприятие «{0}» уже началось.";
@@ -54,4 +59,14 @@ public static class ErrorMessages
     /// Сообщение об ошибке, что превышен лимит активных броней.
     /// </summary>
     public const string BookingLimitExceeded = "У пользователя «{0}» не может быть больше {1} активных броней.";
+
+    /// <summary>
+    /// Сообщение об ошибке, что нет прав на отмену брони.
+    /// </summary>
+    public const string BookingCancelForbidden = "Нет прав на отмену брони «{0}».";
+
+    /// <summary>
+    /// Сообщение об ошибке, что бронь уже отменена.
+    /// </summary>
+    public const string BookingAlreadyCancelled = "Бронь «{0}» уже отменена.";
 }

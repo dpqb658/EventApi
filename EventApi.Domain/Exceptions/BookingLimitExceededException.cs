@@ -3,7 +3,7 @@ using EventApi.Domain.Constants;
 namespace EventApi.Domain.Exceptions;
 
 /// <summary>
-/// Исключение, когда превышен лимит активных броней у пользователя.
+/// Исключение, когда превышено максимальное число активных броней у пользователя.
 /// </summary>
 /// <param name="userId">Идентификатор пользователя.</param>
 /// <param name="limit">Максимальное число активных броней.</param>

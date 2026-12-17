@@ -19,4 +19,14 @@ public static class ColumnLengths
     /// Максимальная длина логина.
     /// </summary>
     public const int LoginMaxLength = 64;
+
+    /// <summary>
+    /// Длина хеша пароля.
+    /// </summary>
+    public const int PasswordHashLength = 64;
+
+    /// <summary>
+    /// Максимальная длина роли.
+    /// </summary>
+    public const int RoleMaxLength = 20;
 }

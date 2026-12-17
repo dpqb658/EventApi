@@ -19,6 +19,11 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     /// </summary>
     public DbSet<Booking> Bookings => Set<Booking>();
 
+    /// <summary>
+    /// Пользователи.
+    /// </summary>
+    public DbSet<User> Users => Set<User>();
+
     /// <inheritdoc/>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -76,7 +76,22 @@ public static class ValidationMessages
     public const string LoginTooLong = "Параметр Login не должен превышать 64 символа.";
 
     /// <summary>
+    /// Сообщение об обязательности пароля.
+    /// </summary>
+    public const string PasswordRequired = "Параметр Password обязателен для заполнения.";
+
+    /// <summary>
     /// Сообщение об обязательности хеша пароля.
     /// </summary>
     public const string PasswordHashRequired = "Параметр PasswordHash обязателен для заполнения.";
+
+    /// <summary>
+    /// Сообщение о неправильном логине или пароле.
+    /// </summary>
+    public const string InvalidCredentials = "Неправильный логин или пароль.";
+
+    /// <summary>
+    /// Сообщение о занятом логине.
+    /// </summary>
+    public const string LoginAlreadyTaken = "Это имя пользователя занято. Попробуйте другое.";
 }
