@@ -68,9 +68,9 @@ public class User
             throw new ValidationException(ValidationMessages.LoginRequired);
         }
 
-        if (login.Length > ColumnLengths.LoginMaxLength)
+        if (login.Length < ColumnLengths.LoginMinLength || login.Length > ColumnLengths.LoginMaxLength)
         {
-            throw new ValidationException(ValidationMessages.LoginTooLong);
+            throw new ValidationException(ValidationMessages.LoginLengthRange);
         }
     }
 }

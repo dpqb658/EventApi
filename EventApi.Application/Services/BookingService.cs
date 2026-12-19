@@ -101,7 +101,7 @@ public class BookingService(ITransactionManager transactionManager, IEventReposi
     /// </summary>
     /// <param name="userId">Уникальный идентификатор пользователя.</param>
     /// <param name="ct">Токен отмены.</param>
-    /// <exception cref="BookingLimitExceededException">Превышен лимит активных броней.</exception>
+    /// <exception cref="BookingLimitExceededException">Превышено максимальное число активных броней.</exception>
     private async Task EnsureWithinLimitAsync(Guid userId, CancellationToken ct)
     {
         if (await _bookingRepository.CountActiveByUserAsync(userId, ct) >= BookingRules.MaxActiveBookings)

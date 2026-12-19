@@ -6,7 +6,7 @@ using EventApi.Domain.Exceptions;
 namespace EventApi.Application.Services;
 
 /// <summary>
-/// Сервис для регистрации и входа пользователя.
+/// Сервис для регистрации и авторизации пользователя.
 /// </summary>
 public class UserService(ITokenService tokenService, IPasswordHasher passwordHasher, IUserRepository userRepository) : IUserService
 {

@@ -5,7 +5,7 @@ using System.Text;
 namespace EventApi.Infrastructure.Security;
 
 /// <summary>
-/// Параметры JWT-токена из секции «Jwt» конфигурации.
+/// Параметры JWT токена из секции «Jwt» конфигурации.
 /// </summary>
 public sealed class JwtOptions
 {
@@ -33,7 +33,7 @@ public sealed class JwtOptions
     /// Метод читает параметры из секции «Jwt» конфигурации и проверяет их.
     /// </summary>
     /// <param name="configuration">Конфигурация приложения.</param>
-    /// <returns>Параметры JWT-токена.</returns>
+    /// <returns>Параметры JWT токена.</returns>
     /// <exception cref="InvalidOperationException">Секция «Jwt» заполнена неверно.</exception>
     public static JwtOptions Create(IConfiguration configuration)
     {

@@ -2,6 +2,7 @@ using EventApi.Application.DTOs;
 using EventApi.Application.Services;
 using EventApi.Domain.Entities;
 using EventApi.Web.Extensions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EventApi.Web.Controllers;
@@ -9,6 +10,7 @@ namespace EventApi.Web.Controllers;
 /// <summary>
 /// Контроллер для управления бронированиями.
 /// </summary>
+[Authorize]
 [ApiController]
 [Route("/")]
 public class BookingsController(IBookingService bookingService) : ControllerBase
@@ -24,6 +26,7 @@ public class BookingsController(IBookingService bookingService) : ControllerBase
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<BookingResponse>> Create(Guid id, CancellationToken ct)
     {
         var userId = User.GetUserId();
@@ -49,6 +52,7 @@ public class BookingsController(IBookingService bookingService) : ControllerBase
     [HttpGet("bookings/{id:guid}")]
     [ProducesResponseType(typeof(BookingResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<BookingResponse>> GetById(Guid id, CancellationToken ct)
     {
         var booking = await _bookingService.GetBookingByIdAsync(id, ct);
@@ -65,6 +69,7 @@ public class BookingsController(IBookingService bookingService) : ControllerBase
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
     {
         var userId = User.GetUserId();

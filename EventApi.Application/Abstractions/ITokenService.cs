@@ -3,7 +3,7 @@ using EventApi.Domain.Entities;
 namespace EventApi.Application.Abstractions;
 
 /// <summary>
-/// Интерфейс для генерации JWT-токена.
+/// Интерфейс для генерации JWT токена.
 /// </summary>
 public interface ITokenService
 {

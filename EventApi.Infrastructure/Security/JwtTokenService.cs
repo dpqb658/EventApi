@@ -8,7 +8,7 @@ using System.Text;
 namespace EventApi.Infrastructure.Security;
 
 /// <summary>
-/// Сервис для генерации JWT-токена.
+/// Сервис для генерации JWT токена.
 /// </summary>
 /// <param name="options">Параметры токена.</param>
 public sealed class JwtTokenService(JwtOptions options) : ITokenService

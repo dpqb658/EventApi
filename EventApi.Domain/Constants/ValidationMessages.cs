@@ -71,14 +71,19 @@ public static class ValidationMessages
     public const string LoginRequired = "Параметр Login обязателен для заполнения.";
 
     /// <summary>
-    /// Сообщение о максимальной длине логина.
+    /// Сообщение о некорректной длине логина.
     /// </summary>
-    public const string LoginTooLong = "Параметр Login не должен превышать 64 символа.";
+    public const string LoginLengthRange = "Длина параметра Login должна составлять от 3 до 64 символов.";
 
     /// <summary>
     /// Сообщение об обязательности пароля.
     /// </summary>
     public const string PasswordRequired = "Параметр Password обязателен для заполнения.";
+
+    /// <summary>
+    /// Сообщение о некорректной длине пароля.
+    /// </summary>
+    public const string PasswordLengthRange = "Длина параметра Password должна составлять от 8 до 256 символов.";
 
     /// <summary>
     /// Сообщение об обязательности хеша пароля.
@@ -94,4 +99,9 @@ public static class ValidationMessages
     /// Сообщение о занятом логине.
     /// </summary>
     public const string LoginAlreadyTaken = "Это имя пользователя занято. Попробуйте другое.";
+
+    /// <summary>
+    /// Сообщение о некорректной роли.
+    /// </summary>
+    public const string RoleInvalid = "Указана некорректная роль.";
 }

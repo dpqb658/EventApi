@@ -16,9 +16,24 @@ public static class ColumnLengths
     public const int DescriptionMaxLength = 2000;
 
     /// <summary>
+    /// Минимальная длина логина.
+    /// </summary>
+    public const int LoginMinLength = 3;
+
+    /// <summary>
     /// Максимальная длина логина.
     /// </summary>
     public const int LoginMaxLength = 64;
+
+    /// <summary>
+    /// Минимальная длина пароля.
+    /// </summary>
+    public const int PasswordMinLength = 8;
+
+    /// <summary>
+    /// Максимальная длина пароля.
+    /// </summary>
+    public const int PasswordMaxLength = 256;
 
     /// <summary>
     /// Длина хеша пароля.

@@ -2,25 +2,16 @@ using EventApi.Application.Extensions;
 using EventApi.Infrastructure.Extensions;
 using EventApi.Middleware;
 using EventApi.Web.Extensions;
-using System.Reflection;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddValidationErrorHandling();
+builder.Services.AddJwtAuthentication(builder.Configuration);
 
 // Swagger
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen(options =>
-{
-    // Путь к XML-файлу с документацией
-    var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
-    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
-    if (File.Exists(xmlPath))
-    {
-        options.IncludeXmlComments(xmlPath);
-    }
-});
+builder.Services.AddSwaggerDocumentation();
 
 // Dependency Injection
 builder.Services.AddApplication();
@@ -41,6 +32,8 @@ if (app.Environment.IsDevelopment())
 app.UseMiddleware<GlobalExceptionHandlingMiddleware>();
 app.UseMiddleware<RequestTimingMiddleware>();
 app.UseHttpsRedirection();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers();
 
 app.Run();

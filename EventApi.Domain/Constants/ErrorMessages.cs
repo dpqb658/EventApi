@@ -56,7 +56,7 @@ public static class ErrorMessages
     public const string EventAlreadyStarted = "Мероприятие «{0}» уже началось.";
 
     /// <summary>
-    /// Сообщение об ошибке, что превышен лимит активных броней.
+    /// Сообщение об ошибке, что превышено максимальное число активных броней.
     /// </summary>
     public const string BookingLimitExceeded = "У пользователя «{0}» не может быть больше {1} активных броней.";
 

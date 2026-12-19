@@ -3,7 +3,7 @@ using EventApi.Domain.Entities;
 namespace EventApi.Application.Services;
 
 /// <summary>
-/// Интерфейс для регистрации и входа пользователя.
+/// Интерфейс для регистрации и авторизации пользователя.
 /// </summary>
 public interface IUserService
 {
@@ -17,11 +17,11 @@ public interface IUserService
     Task RegisterAsync(string login, string password, UserRole role, CancellationToken ct = default);
 
     /// <summary>
-    /// Метод выполняет вход пользователя.
+    /// Метод выполняет авторизацию пользователя.
     /// </summary>
     /// <param name="login">Логин.</param>
     /// <param name="password">Пароль.</param>
     /// <param name="ct">Токен отмены.</param>
-    /// <returns>Возвращает JWT-токен.</returns>
+    /// <returns>Возвращает JWT токен.</returns>
     Task<string> LoginAsync(string login, string password, CancellationToken ct = default);
 }
