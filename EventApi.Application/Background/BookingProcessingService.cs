@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 namespace EventApi.Application.Background;
 
 /// <summary>
-/// Сервис, параллельно обрабатывающий очередь бронирований в фоне.
+/// Сервис, параллельно обрабатывающий очередь броней в фоне.
 /// </summary>
 public class BookingProcessingService(ILogger<BookingProcessingService> logger, IServiceScopeFactory scopeFactory) : BackgroundService
 {
@@ -20,7 +20,7 @@ public class BookingProcessingService(ILogger<BookingProcessingService> logger, 
     private readonly IServiceScopeFactory _scopeFactory = scopeFactory;
 
     /// <summary>
-    /// Максимальное число броней, обрабатываемых одновременно.
+    /// Максимальное количество броней, обрабатываемых одновременно.
     /// </summary>
     public const int MaxConcurrentBookings = 8;
     private readonly SemaphoreSlim _processingSemaphore = new(MaxConcurrentBookings, MaxConcurrentBookings);
@@ -82,9 +82,9 @@ public class BookingProcessingService(ILogger<BookingProcessingService> logger, 
     }
 
     /// <summary>
-    /// Метод обрабатывает бронирование и меняет статус.
+    /// Метод обрабатывает бронь и меняет статус.
     /// </summary>
-    /// <param name="bookingId">Идентификатор бронирования.</param>
+    /// <param name="bookingId">Идентификатор брони.</param>
     /// <param name="stoppingToken">Токен отмены.</param>
     private async Task ProcessBookingAsync(Guid bookingId, CancellationToken stoppingToken)
     {
@@ -137,9 +137,9 @@ public class BookingProcessingService(ILogger<BookingProcessingService> logger, 
     }
 
     /// <summary>
-    /// Метод отклоняет бронирование и освобождает зарезервированное место.
+    /// Метод отклоняет бронь и освобождает зарезервированное место.
     /// </summary>
-    /// <param name="bookingId">Идентификатор бронирования.</param>
+    /// <param name="bookingId">Идентификатор брони.</param>
     private async Task RejectBookingAsync(Guid bookingId)
     {
         try

@@ -104,6 +104,36 @@ public class GlobalExceptionHandlingMiddleware(RequestDelegate next, ILogger<Glo
                 ProblemDetailsTitles.NoAvailableSeats,
                 ex.Message
             ),
+            ForbiddenException => (
+                StatusCodes.Status403Forbidden,
+                ProblemDetailsTypes.Forbidden,
+                ProblemDetailsTitles.Forbidden,
+                ex.Message
+            ),
+            EventAlreadyStartedException => (
+                StatusCodes.Status400BadRequest,
+                ProblemDetailsTypes.EventAlreadyStarted,
+                ProblemDetailsTitles.EventAlreadyStarted,
+                ex.Message
+            ),
+            BookingLimitExceededException => (
+                StatusCodes.Status409Conflict,
+                ProblemDetailsTypes.BookingLimitExceeded,
+                ProblemDetailsTitles.BookingLimitExceeded,
+                ex.Message
+            ),
+            BookingAlreadyCancelledException => (
+                StatusCodes.Status409Conflict,
+                ProblemDetailsTypes.BookingAlreadyCancelled,
+                ProblemDetailsTitles.BookingAlreadyCancelled,
+                ex.Message
+            ),
+            BookingAlreadyRejectedException => (
+                StatusCodes.Status409Conflict,
+                ProblemDetailsTypes.BookingAlreadyRejected,
+                ProblemDetailsTitles.BookingAlreadyRejected,
+                ex.Message
+            ),
             _ => (
                 StatusCodes.Status500InternalServerError,
                 ProblemDetailsTypes.InternalServerError,

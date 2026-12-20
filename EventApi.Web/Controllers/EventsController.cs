@@ -1,6 +1,7 @@
 using EventApi.Application.DTOs;
 using EventApi.Application.Services;
 using EventApi.Domain.Entities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EventApi.Web.Controllers;
@@ -9,6 +10,7 @@ namespace EventApi.Web.Controllers;
 /// Контроллер для управления мероприятиями.
 /// </summary>
 /// <param name="eventService"></param>
+[Authorize]
 [ApiController]
 [Route("events")]
 public class EventsController(IEventService eventService) : ControllerBase
@@ -18,6 +20,7 @@ public class EventsController(IEventService eventService) : ControllerBase
     /// <summary>
     /// Метод возвращает список мероприятий.
     /// </summary>
+    [AllowAnonymous]
     [HttpGet]
     [ProducesResponseType(typeof(PaginatedResult<EventResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -44,6 +47,7 @@ public class EventsController(IEventService eventService) : ControllerBase
     /// <summary>
     /// Метод возвращает мероприятие по ID.
     /// </summary>
+    [AllowAnonymous]
     [HttpGet("{id:guid}")]
     [ProducesResponseType(typeof(EventResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -57,9 +61,12 @@ public class EventsController(IEventService eventService) : ControllerBase
     /// <summary>
     /// Метод создаёт новое мероприятие.
     /// </summary>
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     [ProducesResponseType(typeof(EventResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     public async Task<ActionResult<EventResponse>> Create([FromBody] CreateEventRequest request, CancellationToken ct)
     {
         var eventItem = await _eventService.CreateAsync(
@@ -82,10 +89,13 @@ public class EventsController(IEventService eventService) : ControllerBase
     /// <summary>
     /// Метод обновляет мероприятие.
     /// </summary>
+    [Authorize(Roles = "Admin")]
     [HttpPut("{id:guid}")]
     [ProducesResponseType(typeof(EventResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     public async Task<ActionResult<EventResponse>> Update(Guid id, [FromBody] UpdateEventRequest request, CancellationToken ct)
     {
         var eventItem = await _eventService.UpdateAsync(
@@ -102,9 +112,12 @@ public class EventsController(IEventService eventService) : ControllerBase
     /// <summary>
     /// Метод удаляет мероприятие.
     /// </summary>
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
     {
         await _eventService.DeleteAsync(id, ct);

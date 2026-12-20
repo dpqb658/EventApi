@@ -264,7 +264,7 @@ public class EventServiceTests : IAsyncDisposable
     /// </summary>
     /// <param name="totalSeats">Общее количество мест.</param>
     [Theory]
-    [InlineData(0)]
+    [InlineData(EventRules.TotalSeatsMin - 1)]
     [InlineData(-1)]
     public async Task Create_ShouldThrowValidationException_WhenTotalSeatsAreInvalid(int totalSeats)
     {
@@ -485,10 +485,10 @@ public class EventServiceTests : IAsyncDisposable
     /// <param name="pageSize">Количество элементов на странице.</param>
     /// <param name="expectedMessage">Сообщение об ошибке.</param>
     [Theory]
-    [InlineData(int.MaxValue, int.MaxValue, ValidationMessages.PageMax)]
-    [InlineData(0, 10, ValidationMessages.PageMin)]
+    [InlineData(PaginationRules.PageMax, PaginationRules.PageSizeMax, ValidationMessages.PageMax)]
+    [InlineData(PaginationRules.PageMin - 1, 10, ValidationMessages.PageMin)]
     [InlineData(-1, 10, ValidationMessages.PageMin)]
-    [InlineData(1, 0, ValidationMessages.PageSizeRange)]
+    [InlineData(1, PaginationRules.PageSizeMin - 1, ValidationMessages.PageSizeRange)]
     [InlineData(1, -1, ValidationMessages.PageSizeRange)]
     public async Task GetEventList_ShouldThrowValidationException_WhenPaginationIsInvalid(int page, int pageSize, string expectedMessage)
     {

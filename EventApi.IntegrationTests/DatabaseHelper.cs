@@ -43,13 +43,13 @@ public class DatabaseHelper : IAsyncLifetime
     }
 
     /// <summary>
-    /// Метод очищает таблицы events и bookings.
+    /// Метод очищает таблицы events, bookings и users.
     /// </summary>
     public async Task ResetDatabaseAsync()
     {
         await using var context = CreateContext();
         await context.Database.ExecuteSqlRawAsync(
-            "TRUNCATE TABLE events, bookings RESTART IDENTITY CASCADE"
+            "TRUNCATE TABLE events, bookings, users RESTART IDENTITY CASCADE"
         );
     }
 
@@ -60,7 +60,7 @@ public class DatabaseHelper : IAsyncLifetime
     public static DateTime TruncateToMicroseconds(DateTime date)
     {
         return new DateTime(
-            date.Ticks - date.Ticks % 10,
+            date.Ticks - (date.Ticks % 10),
             date.Kind
         );
     }

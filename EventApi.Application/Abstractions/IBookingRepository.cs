@@ -3,7 +3,7 @@ using EventApi.Domain.Entities;
 namespace EventApi.Application.Abstractions;
 
 /// <summary>
-/// Интерфейс репозитория для работы с бронированиями.
+/// Интерфейс репозитория для работы с бронями.
 /// </summary>
 public interface IBookingRepository
 {
@@ -21,16 +21,30 @@ public interface IBookingRepository
     Task<List<Guid>> GetPendingBookingIdsAsync(CancellationToken ct = default);
 
     /// <summary>
-    /// Метод добавляет бронирование.
+    /// Метод возвращает бронь по Id с блокировкой до конца текущей транзакции.
     /// </summary>
-    /// <param name="booking">Бронирование.</param>
+    /// <param name="id">Уникальный идентификатор.</param>
+    /// <param name="ct">Токен отмены.</param>
+    Task<Booking?> LockAsync(Guid id, CancellationToken ct = default);
+
+    /// <summary>
+    /// Метод возвращает количество активных броней пользователя в статусах Pending и Confirmed.
+    /// </summary>
+    /// <param name="userId">Уникальный идентификатор пользователя.</param>
+    /// <param name="ct">Токен отмены.</param>
+    Task<int> CountActiveByUserAsync(Guid userId, CancellationToken ct = default);
+
+    /// <summary>
+    /// Метод добавляет бронь.
+    /// </summary>
+    /// <param name="booking">Бронь.</param>
     /// <param name="ct">Токен отмены.</param>
     Task AddAsync(Booking booking, CancellationToken ct = default);
 
     /// <summary>
-    /// Метод обновляет бронирование.
+    /// Метод обновляет бронь.
     /// </summary>
-    /// <param name="booking">Бронирование.</param>
+    /// <param name="booking">Бронь.</param>
     /// <param name="ct">Токен отмены.</param>
     Task UpdateAsync(Booking booking, CancellationToken ct = default);
 

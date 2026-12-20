@@ -1,7 +1,7 @@
 namespace EventApi.Domain.Entities;
 
 /// <summary>
-/// Класс, содержащий информацию о бронировании мероприятия.
+/// Класс, содержащий информацию о брони мероприятия.
 /// </summary>
 public class Booking
 {
@@ -26,6 +26,16 @@ public class Booking
     public Event Event { get; private set; } = null!;
 
     /// <summary>
+    /// Идентификатор пользователя.
+    /// </summary>
+    public Guid UserId { get; private set; }
+
+    /// <summary>
+    /// Пользователь.
+    /// </summary>
+    public User User { get; private set; } = null!;
+
+    /// <summary>
     /// Текущий статус брони.
     /// </summary>
     public BookingStatus Status { get; private set; } = BookingStatus.Pending;
@@ -44,15 +54,16 @@ public class Booking
     /// Метод создаёт новую бронь для мероприятия.
     /// </summary>
     /// <param name="eventId">Идентификатор мероприятия.</param>
-    public static Booking Create(Guid eventId)
+    /// <param name="userId">Идентификатор пользователя.</param>
+    public static Booking Create(Guid eventId, Guid userId)
     {
-        return new Booking { EventId = eventId };
+        return new Booking { EventId = eventId, UserId = userId };
     }
 
     /// <summary>
-    /// Обновляет статус бронирования и дату обработки брони.
+    /// Обновляет статус брони и дату обработки.
     /// </summary>
-    /// <param name="newStatus">Новый статус бронирования.</param>
+    /// <param name="newStatus">Новый статус брони.</param>
     public void ChangeStatus(BookingStatus newStatus)
     {
         Status = newStatus;
@@ -68,4 +79,9 @@ public class Booking
     /// Отклоняет бронь.
     /// </summary>
     public void Reject() => ChangeStatus(BookingStatus.Rejected);
+
+    /// <summary>
+    /// Отменяет бронь.
+    /// </summary>
+    public void Cancel() => ChangeStatus(BookingStatus.Cancelled);
 }

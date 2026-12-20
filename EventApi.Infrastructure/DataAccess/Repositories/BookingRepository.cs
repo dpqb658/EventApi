@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace EventApi.Infrastructure.DataAccess.Repositories;
 
 /// <summary>
-/// Репозиторий для работы с бронированиями.
+/// Репозиторий для работы с бронями.
 /// </summary>
 /// <param name="context">Контекст базы данных приложения.</param>
 public sealed class BookingRepository(AppDbContext context) : IBookingRepository
@@ -28,6 +28,30 @@ public sealed class BookingRepository(AppDbContext context) : IBookingRepository
             .Where(b => b.Status == BookingStatus.Pending)
             .Select(b => b.Id)
             .ToListAsync(ct);
+    }
+
+    /// <inheritdoc/>
+    public async Task<Booking?> LockAsync(Guid id, CancellationToken ct = default)
+    {
+        return await _context.Bookings
+            .FromSqlRaw(
+                """
+                SELECT *
+                  FROM bookings
+                 WHERE id = {0} FOR UPDATE
+                """, id)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(ct);
+    }
+
+    /// <inheritdoc/>
+    public async Task<int> CountActiveByUserAsync(Guid userId, CancellationToken ct = default)
+    {
+        return await _context.Bookings
+            .AsNoTracking()
+            .CountAsync(b => b.UserId == userId && (
+                b.Status == BookingStatus.Pending || b.Status == BookingStatus.Confirmed
+            ), ct);
     }
 
     /// <inheritdoc/>

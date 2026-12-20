@@ -1,7 +1,7 @@
 namespace EventApi.Domain.Entities;
 
 /// <summary>
-/// Статус бронирования.
+/// Статус брони.
 /// </summary>
 public enum BookingStatus
 {
@@ -18,5 +18,10 @@ public enum BookingStatus
     /// <summary>
     /// Бронь отклонена.
     /// </summary>
-    Rejected
+    Rejected,
+
+    /// <summary>
+    /// Бронь отменена.
+    /// </summary>
+    Cancelled
 }

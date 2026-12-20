@@ -67,7 +67,7 @@ public class Event
         ValidateDescription(description);
         ValidateDates(startAt, endAt);
 
-        if (totalSeats <= 0)
+        if (totalSeats < EventRules.TotalSeatsMin)
         {
             throw new ValidationException(ValidationMessages.TotalSeatsMin);
         }

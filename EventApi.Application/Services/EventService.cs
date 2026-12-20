@@ -81,17 +81,17 @@ public class EventService(IEventRepository eventRepository) : IEventService
     /// <exception cref="ValidationException"></exception>
     private static void ValidatePage(int page, int pageSize)
     {
-        if (page < 1)
+        if (page < PaginationRules.PageMin)
         {
             throw new ValidationException(ValidationMessages.PageMin);
         }
 
-        if (pageSize < 1)
+        if (pageSize < PaginationRules.PageSizeMin)
         {
             throw new ValidationException(ValidationMessages.PageSizeRange);
         }
 
-        if (page > int.MaxValue / pageSize)
+        if (page > PaginationRules.PageMax / pageSize)
         {
             throw new ValidationException(ValidationMessages.PageMax);
         }
