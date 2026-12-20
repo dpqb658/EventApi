@@ -15,7 +15,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<Event> Events => Set<Event>();
 
     /// <summary>
-    /// Бронирования.
+    /// Брони.
     /// </summary>
     public DbSet<Booking> Bookings => Set<Booking>();
 

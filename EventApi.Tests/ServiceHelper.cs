@@ -1,8 +1,10 @@
 using EventApi.Application.Abstractions;
 using EventApi.Application.Services;
+using EventApi.Domain.Constants;
 using EventApi.Domain.Entities;
 using EventApi.Infrastructure.DataAccess;
 using EventApi.Infrastructure.DataAccess.Repositories;
+using EventApi.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,6 +14,18 @@ namespace EventApi.Tests;
 public class ServiceHelper : IAsyncDisposable
 {
     private static readonly DateTime BaseDate = DateTime.UtcNow;
+
+    /// <summary>
+    /// Параметры JWT токена для тестов.
+    /// </summary>
+    public static readonly JwtOptions TestJwtOptions = new()
+    {
+        Secret = new string('a', 64),
+        Issuer = "EventApi.Tests",
+        Audience = "EventApi.Tests",
+        ExpiresInMinutes = 15
+    };
+
     private readonly ServiceProvider _serviceProvider;
     private readonly AsyncServiceScope _scope;
 
@@ -28,14 +42,19 @@ public class ServiceHelper : IAsyncDisposable
     {
         var dbName = Guid.NewGuid().ToString();
         var services = new ServiceCollection();
+        services.AddLogging();
         services.AddDbContext<AppDbContext>(options => options
             .UseInMemoryDatabase(dbName)
             .ConfigureWarnings(w => w.Ignore(InMemoryEventId.TransactionIgnoredWarning)));
         services.AddScoped<ITransactionManager, TransactionManager>();
         services.AddScoped<IEventService, EventService>();
         services.AddScoped<IBookingService, BookingService>();
+        services.AddScoped<IUserService, UserService>();
         services.AddScoped<IEventRepository, EventRepository>();
         services.AddScoped<IBookingRepository, BookingRepository>();
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IPasswordHasher, PasswordHasher>();
+        services.AddSingleton<ITokenService>(new JwtTokenService(TestJwtOptions));
         return new ServiceHelper(services.BuildServiceProvider());
     }
 
@@ -57,21 +76,19 @@ public class ServiceHelper : IAsyncDisposable
     }
 
     /// <summary>
-    /// Метод создаёт мероприятие с заданным количеством мест.
+    /// Метод создаёт мероприятие с тестовыми данными.
     /// </summary>
     /// <param name="totalSeats">Общее количество мест.</param>
     public async Task<Event> CreateEventAsync(int totalSeats = 10)
     {
-        using var scope = CreateScope();
-        var eventService = scope.ServiceProvider.GetRequiredService<IEventService>();
+        await using var scope = CreateScope();
+        var eventRepository = scope.ServiceProvider.GetRequiredService<IEventRepository>();
 
-        return await eventService.CreateAsync(
-            "Заголовок",
-            null,
-            BaseDate,
-            BaseDate.AddHours(2),
-            totalSeats
-        );
+        var eventItem = CreateEvent(totalSeats);
+        await eventRepository.AddAsync(eventItem);
+        await eventRepository.SaveChangesAsync();
+
+        return eventItem;
     }
 
     /// <summary>
@@ -80,20 +97,18 @@ public class ServiceHelper : IAsyncDisposable
     /// <param name="totalSeats">Общее количество мест.</param>
     public async Task<Booking> CreatePendingBookingAsync(int totalSeats = 10)
     {
-        using var scope = CreateScope();
+        await using var scope = CreateScope();
         var eventRepository = scope.ServiceProvider.GetRequiredService<IEventRepository>();
         var bookingRepository = scope.ServiceProvider.GetRequiredService<IBookingRepository>();
+        var userRepository = scope.ServiceProvider.GetRequiredService<IUserRepository>();
 
-        var eventItem = Event.Create(
-            "Заголовок",
-            null,
-            BaseDate,
-            BaseDate.AddHours(2),
-            totalSeats
-        );
+        var eventItem = CreateEvent(totalSeats);
         await eventRepository.AddAsync(eventItem);
 
-        var booking = Booking.Create(eventItem.Id);
+        var user = CreateUser();
+        await userRepository.AddAsync(user);
+
+        var booking = Booking.Create(eventItem.Id, user.Id);
         await bookingRepository.AddAsync(booking);
 
         await eventRepository.SaveChangesAsync();
@@ -101,12 +116,50 @@ public class ServiceHelper : IAsyncDisposable
     }
 
     /// <summary>
-    /// Метод читает бронь из базы в отдельном scope.
+    /// Метод создаёт пользователя с заданной ролью.
+    /// </summary>
+    /// <param name="login">Логин.</param>
+    /// <param name="role">Роль.</param>
+    public async Task<User> CreateUserAsync(string? login = null, UserRole role = UserRole.User)
+    {
+        await using var scope = CreateScope();
+        var userRepository = scope.ServiceProvider.GetRequiredService<IUserRepository>();
+
+        var user = CreateUser(login, role);
+        await userRepository.AddAsync(user);
+        await userRepository.SaveChangesAsync();
+
+        return user;
+    }
+
+    /// <summary>
+    /// Метод создаёт начавшееся, но ещё не закончившееся мероприятие.
+    /// </summary>
+    public async Task<Event> CreateStartedEventAsync()
+    {
+        await using var scope = CreateScope();
+        var eventRepository = scope.ServiceProvider.GetRequiredService<IEventRepository>();
+
+        var eventItem = Event.Create(
+            "Заголовок",
+            null,
+            BaseDate.AddHours(-1),
+            BaseDate.AddHours(1),
+            10
+        );
+        await eventRepository.AddAsync(eventItem);
+        await eventRepository.SaveChangesAsync();
+
+        return eventItem;
+    }
+
+    /// <summary>
+    /// Метод возвращает бронь по идентификатору.
     /// </summary>
     /// <param name="bookingId">Идентификатор брони.</param>
     public async Task<Booking?> GetBookingAsync(Guid bookingId)
     {
-        using var scope = CreateScope();
+        await using var scope = CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
         return await new BookingRepository(context).GetByIdAsync(bookingId);
@@ -145,5 +198,34 @@ public class ServiceHelper : IAsyncDisposable
         await _scope.DisposeAsync();
         await _serviceProvider.DisposeAsync();
         GC.SuppressFinalize(this);
+    }
+
+    /// <summary>
+    /// Метод создаёт мероприятие без сохранения в базе данных.
+    /// </summary>
+    /// <param name="totalSeats">Общее количество мест мероприятия.</param>
+    private static Event CreateEvent(int totalSeats)
+    {
+        return Event.Create(
+            "Заголовок",
+            null,
+            BaseDate.AddDays(1),
+            BaseDate.AddDays(1).AddHours(2),
+            totalSeats
+        );
+    }
+
+    /// <summary>
+    /// Метод создаёт пользователя без сохранения в базе данных.
+    /// </summary>
+    /// <param name="login">Логин.</param>
+    /// <param name="role">Роль.</param>
+    private static User CreateUser(string? login = null, UserRole role = UserRole.User)
+    {
+        return User.Create(
+            login ?? Guid.NewGuid().ToString(),
+            new string('0', ColumnLengths.PasswordHashLength),
+            role
+        );
     }
 }

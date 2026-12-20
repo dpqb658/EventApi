@@ -26,12 +26,12 @@ public class EventFilterParameters
     /// <summary>
     /// Номер страницы. По умолчанию 1.
     /// </summary>
-    [Range(1, int.MaxValue, ErrorMessage = ValidationMessages.PageMin)]
-    public int Page { get; set; } = 1;
+    [Range(PaginationRules.PageMin, PaginationRules.PageMax, ErrorMessage = ValidationMessages.PageMin)]
+    public int Page { get; set; } = PaginationRules.PageDefault;
 
     /// <summary>
-    /// Количество элементов на странице. По умолчанию 10 максимум 100.
+    /// Количество элементов на странице.
     /// </summary>
-    [Range(1, 100, ErrorMessage = ValidationMessages.PageSizeRange)]
-    public int PageSize { get; set; } = 10;
+    [Range(PaginationRules.PageSizeMin, PaginationRules.PageSizeMax, ErrorMessage = ValidationMessages.PageSizeRange)]
+    public int PageSize { get; set; } = PaginationRules.PageSizeDefault;
 }

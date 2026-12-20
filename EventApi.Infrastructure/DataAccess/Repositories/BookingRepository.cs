@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace EventApi.Infrastructure.DataAccess.Repositories;
 
 /// <summary>
-/// Репозиторий для работы с бронированиями.
+/// Репозиторий для работы с бронями.
 /// </summary>
 /// <param name="context">Контекст базы данных приложения.</param>
 public sealed class BookingRepository(AppDbContext context) : IBookingRepository

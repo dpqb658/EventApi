@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace EventApi.Infrastructure.DataAccess.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261214191508_AddUsers")]
+    [Migration("20261220083828_AddUsers")]
     partial class AddUsers
     {
         /// <inheritdoc />

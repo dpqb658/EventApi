@@ -16,14 +16,14 @@ public static class ErrorMessages
     public const string BookingNotFound = "Бронь с идентификатором «{0}» не найдена.";
 
     /// <summary>
-    /// Сообщение об ошибке, что в сервисе обработки задач бронирования произошла ошибка.
+    /// Сообщение об ошибке, что в сервисе обработки броней произошла ошибка.
     /// </summary>
-    public const string BookingProcessingServiceError = "В сервисе обработки задач бронирования произошла ошибка.";
+    public const string BookingProcessingServiceError = "В сервисе обработки броней произошла ошибка.";
 
     /// <summary>
-    /// Сообщение об ошибке при обработке записи бронирования.
+    /// Сообщение об ошибке при обработке записи брони.
     /// </summary>
-    public const string ProcessBookingError = "Ошибка обработки записи бронирования «{Id}».";
+    public const string ProcessBookingError = "Ошибка обработки записи брони «{Id}».";
 
     /// <summary>
     /// Сообщение об непредвиденной ошибке.
@@ -36,9 +36,9 @@ public static class ErrorMessages
     public const string NoAvailableSeatsError = "На мероприятии «{0}» нет свободных мест.";
 
     /// <summary>
-    /// Сообщение об ошибке при отклонении бронирования.
+    /// Сообщение об ошибке при отклонении брони.
     /// </summary>
-    public const string BookingRejectError = "Не удалось отклонить бронирование «{Id}».";
+    public const string BookingRejectError = "Не удалось отклонить бронь «{Id}».";
 
     /// <summary>
     /// Сообщение об ошибке при освобождения места.
@@ -56,7 +56,7 @@ public static class ErrorMessages
     public const string EventAlreadyStarted = "Мероприятие «{0}» уже началось.";
 
     /// <summary>
-    /// Сообщение об ошибке, что превышено максимальное число активных броней.
+    /// Сообщение об ошибке, что превышено максимальное количество активных броней.
     /// </summary>
     public const string BookingLimitExceeded = "У пользователя «{0}» не может быть больше {1} активных броней.";
 
@@ -69,4 +69,9 @@ public static class ErrorMessages
     /// Сообщение об ошибке, что бронь уже отменена.
     /// </summary>
     public const string BookingAlreadyCancelled = "Бронь «{0}» уже отменена.";
+
+    /// <summary>
+    /// Сообщение об ошибке, что бронь уже отклонена.
+    /// </summary>
+    public const string BookingAlreadyRejected = "Бронь «{0}» уже отклонена.";
 }

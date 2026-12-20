@@ -22,7 +22,7 @@ public class BookingProcessingServiceTests : IAsyncDisposable
     }
 
     /// <summary>
-    /// Проверяет, что сервис обработки очереди бронирований работает.
+    /// Проверяет, что сервис обработки очереди броней работает.
     /// </summary>
     [Fact]
     public async Task ProcessPendingBooking_ShouldConfirmBooking_AndSetProcessedAt()

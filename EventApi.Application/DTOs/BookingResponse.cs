@@ -3,7 +3,7 @@ using EventApi.Domain.Entities;
 namespace EventApi.Application.DTOs;
 
 /// <summary>
-/// Класс, содержащий информацию о бронировании для ответа.
+/// Класс, содержащий информацию о брони для ответа.
 /// </summary>
 public class BookingResponse
 {

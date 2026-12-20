@@ -128,6 +128,12 @@ public class GlobalExceptionHandlingMiddleware(RequestDelegate next, ILogger<Glo
                 ProblemDetailsTitles.BookingAlreadyCancelled,
                 ex.Message
             ),
+            BookingAlreadyRejectedException => (
+                StatusCodes.Status409Conflict,
+                ProblemDetailsTypes.BookingAlreadyRejected,
+                ProblemDetailsTitles.BookingAlreadyRejected,
+                ex.Message
+            ),
             _ => (
                 StatusCodes.Status500InternalServerError,
                 ProblemDetailsTypes.InternalServerError,

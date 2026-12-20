@@ -1,7 +1,7 @@
 namespace EventApi.Domain.Entities;
 
 /// <summary>
-/// Класс, содержащий информацию о бронировании мероприятия.
+/// Класс, содержащий информацию о брони мероприятия.
 /// </summary>
 public class Booking
 {
@@ -61,9 +61,9 @@ public class Booking
     }
 
     /// <summary>
-    /// Обновляет статус бронирования и дату обработки брони.
+    /// Обновляет статус брони и дату обработки.
     /// </summary>
-    /// <param name="newStatus">Новый статус бронирования.</param>
+    /// <param name="newStatus">Новый статус брони.</param>
     public void ChangeStatus(BookingStatus newStatus)
     {
         Status = newStatus;

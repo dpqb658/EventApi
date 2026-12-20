@@ -88,6 +88,134 @@ public class GlobalExceptionHandlingMiddlewareTests
     }
 
     /// <summary>
+    /// Проверяет, что при возникновении исключения, когда нет прав на операцию
+    /// middleware возвращает код ответа: 403, тип и сообщение исключения.
+    /// </summary>
+    [Fact]
+    public async Task Invoke_ShouldReturn403_WhenForbiddenExceptionIsThrown()
+    {
+        // Arrange
+        var context = CreateContext();
+        var bookingId = Guid.NewGuid();
+        var middleware = CreateMiddleware(_ => throw new ForbiddenException(ErrorMessages.BookingCancelForbidden, bookingId));
+
+        // Act
+        await middleware.InvokeAsync(context);
+
+        // Assert
+        var response = await ReadResponse(context, GetOptions());
+        Assert.Equal(ProblemDetailsTypes.Forbidden, response.Type);
+        Assert.Equal(ProblemDetailsTitles.Forbidden, response.Title);
+        Assert.Equal(StatusCodes.Status403Forbidden, context.Response.StatusCode);
+        Assert.Equal(MediaTypeNames.Application.ProblemJson, context.Response.ContentType);
+        Assert.Equal(string.Format(ErrorMessages.BookingCancelForbidden, bookingId), response.Detail);
+        Assert.Equal(context.Request.Path, response.Instance);
+    }
+
+    /// <summary>
+    /// Проверяет, что при возникновении исключения, когда мероприятие уже началось
+    /// middleware возвращает код ответа: 400, тип и сообщение исключения.
+    /// </summary>
+    [Fact]
+    public async Task Invoke_ShouldReturn400_WhenEventAlreadyStartedExceptionIsThrown()
+    {
+        // Arrange
+        var context = CreateContext();
+        var eventId = Guid.NewGuid();
+        var middleware = CreateMiddleware(_ => throw new EventAlreadyStartedException(eventId));
+
+        // Act
+        await middleware.InvokeAsync(context);
+
+        // Assert
+        var response = await ReadResponse(context, GetOptions());
+        Assert.Equal(ProblemDetailsTypes.EventAlreadyStarted, response.Type);
+        Assert.Equal(ProblemDetailsTitles.EventAlreadyStarted, response.Title);
+        Assert.Equal(StatusCodes.Status400BadRequest, context.Response.StatusCode);
+        Assert.Equal(MediaTypeNames.Application.ProblemJson, context.Response.ContentType);
+        Assert.Equal(string.Format(ErrorMessages.EventAlreadyStarted, eventId), response.Detail);
+        Assert.Equal(context.Request.Path, response.Instance);
+    }
+
+    /// <summary>
+    /// Проверяет, что при возникновении исключения, когда превышен лимит активных броней
+    /// middleware возвращает код ответа: 409, тип и сообщение исключения.
+    /// </summary>
+    [Fact]
+    public async Task Invoke_ShouldReturn409_WhenBookingLimitExceededExceptionIsThrown()
+    {
+        // Arrange
+        var context = CreateContext();
+        var userId = Guid.NewGuid();
+        var middleware = CreateMiddleware(_ => throw new BookingLimitExceededException(userId, BookingRules.MaxActiveBookings));
+
+        // Act
+        await middleware.InvokeAsync(context);
+
+        // Assert
+        var response = await ReadResponse(context, GetOptions());
+        Assert.Equal(ProblemDetailsTypes.BookingLimitExceeded, response.Type);
+        Assert.Equal(ProblemDetailsTitles.BookingLimitExceeded, response.Title);
+        Assert.Equal(StatusCodes.Status409Conflict, context.Response.StatusCode);
+        Assert.Equal(MediaTypeNames.Application.ProblemJson, context.Response.ContentType);
+        Assert.Equal(
+            string.Format(ErrorMessages.BookingLimitExceeded, userId, BookingRules.MaxActiveBookings),
+            response.Detail
+        );
+        Assert.Equal(context.Request.Path, response.Instance);
+    }
+
+    /// <summary>
+    /// Проверяет, что при возникновении исключения, когда бронь отменяется повторно
+    /// middleware возвращает код ответа: 409, тип и сообщение исключения.
+    /// </summary>
+    [Fact]
+    public async Task Invoke_ShouldReturn409_WhenBookingAlreadyCancelledExceptionIsThrown()
+    {
+        // Arrange
+        var context = CreateContext();
+        var bookingId = Guid.NewGuid();
+        var middleware = CreateMiddleware(_ => throw new BookingAlreadyCancelledException(bookingId));
+
+        // Act
+        await middleware.InvokeAsync(context);
+
+        // Assert
+        var response = await ReadResponse(context, GetOptions());
+        Assert.Equal(ProblemDetailsTypes.BookingAlreadyCancelled, response.Type);
+        Assert.Equal(ProblemDetailsTitles.BookingAlreadyCancelled, response.Title);
+        Assert.Equal(StatusCodes.Status409Conflict, context.Response.StatusCode);
+        Assert.Equal(MediaTypeNames.Application.ProblemJson, context.Response.ContentType);
+        Assert.Equal(string.Format(ErrorMessages.BookingAlreadyCancelled, bookingId), response.Detail);
+        Assert.Equal(context.Request.Path, response.Instance);
+    }
+
+    /// <summary>
+    /// Проверяет, что при возникновении исключения, когда отменяется отклонённая бронь
+    /// middleware возвращает код ответа: 409, тип и сообщение исключения.
+    /// </summary>
+    [Fact]
+    public async Task Invoke_ShouldReturn409_WhenBookingAlreadyRejectedExceptionIsThrown()
+    {
+        // Arrange
+        var context = CreateContext();
+        var bookingId = Guid.NewGuid();
+        var middleware = CreateMiddleware(_ => throw new BookingAlreadyRejectedException(bookingId));
+
+        // Act
+        await middleware.InvokeAsync(context);
+
+        // Assert
+        var response = await ReadResponse(context, GetOptions());
+        Assert.Equal(ProblemDetailsTypes.BookingAlreadyRejected, response.Type);
+        Assert.Equal(ProblemDetailsTitles.BookingAlreadyRejected, response.Title);
+        Assert.Equal(StatusCodes.Status409Conflict, context.Response.StatusCode);
+        Assert.Equal(MediaTypeNames.Application.ProblemJson, context.Response.ContentType);
+        Assert.Equal(string.Format(ErrorMessages.BookingAlreadyRejected, bookingId), response.Detail);
+        Assert.Equal(context.Request.Path, response.Instance);
+    }
+
+    /// <summary>
     /// Проверяет, что при возникновении необработанного исключения middleware
     /// возвращает код ответа: 500, тип и сообщение исключения.
     /// </summary>

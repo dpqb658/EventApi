@@ -31,14 +31,19 @@ public static class ProblemDetailsTitles
     public const string EventAlreadyStarted = "Мероприятие уже началось.";
 
     /// <summary>
-    /// Краткое описание ошибки, что превышено максимальное число активных броней.
+    /// Краткое описание ошибки, что превышено максимальное количество активных броней.
     /// </summary>
-    public const string BookingLimitExceeded = "Превышен лимит броней.";
+    public const string BookingLimitExceeded = "Превышено максимальное количество активных броней.";
 
     /// <summary>
     /// Краткое описание ошибки, что бронь уже отменена.
     /// </summary>
     public const string BookingAlreadyCancelled = "Бронь уже отменена.";
+
+    /// <summary>
+    /// Краткое описание ошибки, что бронь уже отклонена.
+    /// </summary>
+    public const string BookingAlreadyRejected = "Бронь уже отклонена.";
 
     /// <summary>
     /// Краткое описание ошибки аутентификации.

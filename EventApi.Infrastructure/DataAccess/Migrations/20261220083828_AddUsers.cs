@@ -24,14 +24,8 @@ namespace EventApi.Infrastructure.DataAccess.Migrations
                     table.PrimaryKey("PK_users", x => x.id);
                 });
 
-            migrationBuilder.CreateIndex(
-                name: "IX_users_login",
-                table: "users",
-                column: "login",
-                unique: true);
-
-            // Брони, созданные до появления пользователей, не имеют владельца.
-            migrationBuilder.Sql("DELETE FROM bookings;");
+            // Добавляет индекс в нижнем регистре по колонке "Логин".
+            migrationBuilder.Sql("CREATE UNIQUE INDEX IX_users_login ON users (LOWER(login));");
 
             migrationBuilder.AddColumn<Guid>(
                 name: "user_id",

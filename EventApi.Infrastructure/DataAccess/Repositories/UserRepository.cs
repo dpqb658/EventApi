@@ -15,9 +15,11 @@ public sealed class UserRepository(AppDbContext context) : IUserRepository
     /// <inheritdoc/>
     public async Task<User?> GetByLoginAsync(string login, CancellationToken ct = default)
     {
+        var normalizedLogin = (login ?? string.Empty).ToLower();
+
         return await _context.Users
             .AsNoTracking()
-            .FirstOrDefaultAsync(u => u.Login == login, ct);
+            .FirstOrDefaultAsync(u => u.Login.ToLower() == normalizedLogin, ct);
     }
 
     /// <inheritdoc/>

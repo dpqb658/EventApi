@@ -24,6 +24,11 @@ public class UserService(ITokenService tokenService, IPasswordHasher passwordHas
             throw new ValidationException(ValidationMessages.PasswordRequired);
         }
 
+        if (password.Length < ColumnLengths.PasswordMinLength || password.Length > ColumnLengths.PasswordMaxLength)
+        {
+            throw new ValidationException(ValidationMessages.PasswordLengthRange);
+        }
+
         if (await _userRepository.GetByLoginAsync(login, ct) is not null)
         {
             throw new ValidationException(ValidationMessages.LoginAlreadyTaken);

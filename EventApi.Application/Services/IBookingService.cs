@@ -3,7 +3,7 @@ using EventApi.Domain.Entities;
 namespace EventApi.Application.Services;
 
 /// <summary>
-/// Интерфейс для управления бронированиями.
+/// Интерфейс для управления бронями.
 /// </summary>
 public interface IBookingService
 {

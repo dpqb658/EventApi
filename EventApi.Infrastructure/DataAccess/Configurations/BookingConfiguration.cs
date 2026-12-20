@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace EventApi.Infrastructure.DataAccess.Configurations;
 
 /// <summary>
-/// Конфигурация сущности бронирования.
+/// Конфигурация сущности брони.
 /// </summary>
 public class BookingConfiguration : IEntityTypeConfiguration<Booking>
 {

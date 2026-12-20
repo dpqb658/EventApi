@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace EventApi.Web.Controllers;
 
 /// <summary>
-/// Контроллер для управления бронированиями.
+/// Контроллер для управления бронями.
 /// </summary>
 [Authorize]
 [ApiController]

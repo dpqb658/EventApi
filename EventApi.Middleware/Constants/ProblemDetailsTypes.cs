@@ -31,7 +31,7 @@ public static class ProblemDetailsTypes
     public const string EventAlreadyStarted = "/problems/event-already-started";
 
     /// <summary>
-    /// URI ошибки, что превышено максимальное число активных броней.
+    /// URI ошибки, что превышено максимальное количество активных броней.
     /// </summary>
     public const string BookingLimitExceeded = "/problems/booking-limit-exceeded";
 
@@ -39,6 +39,11 @@ public static class ProblemDetailsTypes
     /// URI ошибки, что бронь уже отменена.
     /// </summary>
     public const string BookingAlreadyCancelled = "/problems/booking-already-cancelled";
+
+    /// <summary>
+    /// URI ошибки, что бронь уже отклонена.
+    /// </summary>
+    public const string BookingAlreadyRejected = "/problems/booking-already-rejected";
 
     /// <summary>
     /// URI ошибки аутентификации.

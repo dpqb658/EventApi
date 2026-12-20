@@ -12,6 +12,6 @@ public class CreateEventRequest : EventRequestBase
     /// Общее количество мест.
     /// </summary>
     [Required(ErrorMessage = ValidationMessages.TotalSeatsRequired)]
-    [Range(1, int.MaxValue, ErrorMessage = ValidationMessages.TotalSeatsMin)]
+    [Range(EventRules.TotalSeatsMin, EventRules.TotalSeatsMax, ErrorMessage = ValidationMessages.TotalSeatsMin)]
     public int? TotalSeats { get; set; }
 }

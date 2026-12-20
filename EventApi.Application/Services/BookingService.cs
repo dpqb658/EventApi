@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 namespace EventApi.Application.Services;
 
 /// <summary>
-/// Сервис для управления бронированиями.
+/// Сервис для управления бронями.
 /// </summary>
 public class BookingService(ITransactionManager transactionManager, IEventRepository eventRepository, IBookingRepository bookingRepository, IUserRepository userRepository, ILogger<BookingService> logger) : IBookingService
 {
@@ -97,11 +97,11 @@ public class BookingService(ITransactionManager transactionManager, IEventReposi
     }
 
     /// <summary>
-    /// Метод проверяет, что у пользователя не превышено максимальное число активных броней.
+    /// Метод проверяет, что у пользователя не превышено максимальное количество активных броней.
     /// </summary>
     /// <param name="userId">Уникальный идентификатор пользователя.</param>
     /// <param name="ct">Токен отмены.</param>
-    /// <exception cref="BookingLimitExceededException">Превышено максимальное число активных броней.</exception>
+    /// <exception cref="BookingLimitExceededException">Превышено максимальное количество активных броней.</exception>
     private async Task EnsureWithinLimitAsync(Guid userId, CancellationToken ct)
     {
         if (await _bookingRepository.CountActiveByUserAsync(userId, ct) >= BookingRules.MaxActiveBookings)
@@ -118,6 +118,7 @@ public class BookingService(ITransactionManager transactionManager, IEventReposi
     /// <param name="role">Роль пользователя.</param>
     /// <exception cref="ForbiddenException">Бронь принадлежит другому пользователю.</exception>
     /// <exception cref="BookingAlreadyCancelledException">Бронь уже отменена.</exception>
+    /// <exception cref="BookingAlreadyRejectedException">Бронь уже отклонена.</exception>
     private static void EnsureCanBeCancelled(Booking booking, Guid userId, UserRole role)
     {
         if (booking.UserId != userId && role != UserRole.Admin)
@@ -128,6 +129,11 @@ public class BookingService(ITransactionManager transactionManager, IEventReposi
         if (booking.Status == BookingStatus.Cancelled)
         {
             throw new BookingAlreadyCancelledException(booking.Id);
+        }
+
+        if (booking.Status == BookingStatus.Rejected)
+        {
+            throw new BookingAlreadyRejectedException(booking.Id);
         }
     }
 }
